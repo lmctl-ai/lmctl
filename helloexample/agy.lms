@@ -1,5 +1,5 @@
 // description: Send a short greeting through Antigravity.
-// autorun-role: Lead provider=agy model=gemini-3.8-flash-high
+// autorun-role: Lead provider=agy model=gemini-4-hydrogen-medium
 file = path_join(Directory, "hello-agy.lmctl");
 for (n in range(2, 1000)) {
   if (!file_exists(file)) { break; }
