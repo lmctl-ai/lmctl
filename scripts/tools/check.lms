@@ -246,10 +246,10 @@ fn check_page(page: Doc) -> void {
       }
     }
     if (tag == "script") {
-      if (node.parent().tag() != "head" || node.attr("src") != "/tools/lmctl-copy.js" || !node.has_attr("defer")) {
-        finding(file, path, "the only script allowed is deferred same-origin /tools/lmctl-copy.js in head");
+      if (node.parent().tag() != "head" || (node.attr("src") != "/tools/lmctl-copy.js" && node.attr("src") != "/site.js") || !node.has_attr("defer")) {
+        finding(file, path, "the only scripts allowed are deferred same-origin /tools/lmctl-copy.js and /site.js (shared lmctlhq/lmsite) in head");
       }
-      if (normalized(node.text()) != "") { finding(file, path, "copy script must not contain inline code"); }
+      if (normalized(node.text()) != "") { finding(file, path, "scripts must not contain inline code"); }
     }
     if ((tag == "video" || tag == "source" || tag == "track") && !rich) { finding(file, path, "rich media is only allowed in a locked lmvideo book page"); }
     if (tag == "video" && rich) {

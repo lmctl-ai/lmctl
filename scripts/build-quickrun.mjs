@@ -16,7 +16,7 @@ writeFileSync(join(root, 'index.html'), `<!doctype html>
 <title>Quickrun samples · lmctl</title><base href="/quickrun/">
 <style>
 body{font:16px/1.6 system-ui,sans-serif;max-width:800px;margin:3rem auto;padding:0 1.2rem;color:#202124;background:#fff}h1{font-size:2rem;margin-bottom:.3rem}h2{font-size:1.2rem}a{color:#075db9}code,pre{background:#f3f4f6;border-radius:5px}code{padding:.15em .3em}pre{padding:1rem;overflow:auto}pre code{padding:0}article{border-top:1px solid #ddd;padding:1rem 0}p{margin:.5rem 0 1rem}.muted{color:#62666d}footer{margin-top:2rem}@media(prefers-color-scheme:dark){body{background:#151619;color:#eee}a{color:#83baff}code,pre{background:#25272c}.muted{color:#bbb}article{border-color:#41434a}}
-</style></head><body>
+</style><script src="/site.js" defer></script></head><body>
 <p><a href="/lmctl/">lmctl docs</a></p><h1>Quickrun samples</h1>
 <p class="muted">Small, editable scripts for getting a team ready.</p>
 <pre><code>lmctl init
