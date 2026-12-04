@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>guiauto — lmctl.com tools</title>
+<meta name="description" content="guiauto is GUI automation for LLM agents on Windows and Linux (X11).">
+<link rel="stylesheet" href="/tools/style.css">
+
+</head>
+<body>
+<nav>
+<ul>
+<li><a href="/">lmctl.com</a></li>
+<li><a href="/tools/">Tools</a></li>
+<li><a href="/skills/">Skills</a></li>
+<li><a href="/tools/guiauto/">Overview</a></li>
+<li><a href="/tools/guiauto/skill.html">Skill</a></li>
+<li><a href="/tools/guiauto/reference.html">Reference</a></li>
+</ul>
+</nav>
+<main><h1>guiauto</h1>
+<p>guiauto is GUI automation for LLM agents on Windows and Linux (X11). It gives an agent the observe, act, verify loop: screenshots with a coordinate grid and numbered UI elements, real mouse and keyboard input, and the same commands over a local HTTP API.</p>
+<h2>Quick reference</h2>
+<pre><code>guiauto info
+guiauto screenshot --window "Order Entry" --marks
+guiauto click --id 14
+guiauto type --id 2 --text "1042" --clear --enter
+guiauto key ctrl+s
+guiauto serve --port 8765</code></pre>
+<table>
+<thead><tr><th>Platform</th><th>Input</th><th>Capture</th><th>Elements</th><th>Download</th></tr></thead>
+<tbody>
+<tr><td>Windows x64</td><td>SendInput</td><td>GDI BitBlt, WIC PNG</td><td>UI Automation</td><td>guiauto-TAG-windows-x64.zip</td></tr>
+<tr><td>Linux x64 (X11)</td><td>XTEST</td><td>XGetImage, zlib PNG</td><td>AT-SPI</td><td>guiauto-TAG-linux-x64.tar.gz</td></tr>
+</tbody>
+</table>
+<p>Every coordinate is a physical screen pixel. The grid labels on a screenshot, element rectangles and click arguments all use the same numbers, so a position read off the image goes straight into click.</p>
+<p>Releases with checksums are at https://github.com/lmctl-ai/guiauto/releases.</p>
+<h2>Documentation pages</h2>
+<p>The skill page is written for LLM agents and covers install, commands, safety and verification. The reference page lists every command option, the JSON shapes and the HTTP routes.</p>
+</main>
+<footer>
+<p>Source and releases: <a href="https://github.com/lmctl-ai/guiauto">github.com/lmctl-ai/guiauto</a>.</p>
+</footer>
+</body>
+</html>

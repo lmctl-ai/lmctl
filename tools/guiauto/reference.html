@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>guiauto reference — guiauto — lmctl.com tools</title>
+<meta name="description" content="Complete list of guiauto commands, targets, common options, JSON output shapes and HTTP routes for the Windows and Linux builds.">
+<link rel="stylesheet" href="/tools/style.css">
+
+</head>
+<body>
+<nav>
+<ul>
+<li><a href="/">lmctl.com</a></li>
+<li><a href="/tools/">Tools</a></li>
+<li><a href="/skills/">Skills</a></li>
+<li><a href="/tools/guiauto/">Overview</a></li>
+<li><a href="/tools/guiauto/skill.html">Skill</a></li>
+<li><a href="/tools/guiauto/reference.html">Reference</a></li>
+</ul>
+</nav>
+<main><h1>guiauto reference</h1>
+<p>Complete list of guiauto commands, targets, common options, JSON output shapes and HTTP routes for the Windows and Linux builds.</p>
+<h2>Commands</h2>
+<table>
+<thead><tr><th>Command</th><th>Arguments</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>info</td><td>none</td><td>Monitors with dpi and scale, virtual screen, cursor, foreground window, session details.</td></tr>
+<tr><td>windows</td><td>--all --window --exe --pid</td><td>Top-level windows with hwnd, title, exe, pid, class and rectangle, topmost first.</td></tr>
+<tr><td>screenshot</td><td>TARGET --out --grid --marks --all --all-windows --name --type --max-elements --max-size --scale --monitor --region --cursor --base64</td><td>PNG path, image size, capture rectangle, scale and, with marks, the element list.</td></tr>
+<tr><td>elements</td><td>TARGET --all --all-windows --name --type --max-elements</td><td>Element list without an image. Saves the element map.</td></tr>
+<tr><td>click</td><td>X Y or --id N, --button, --double, --count, --mods</td><td>Clicks at the point or element center.</td></tr>
+<tr><td>move</td><td>X Y or --id N</td><td>Moves the pointer.</td></tr>
+<tr><td>mousedown, mouseup</td><td>optional X Y or --id N, --button</td><td>Presses or releases a button.</td></tr>
+<tr><td>drag</td><td>--x1 --y1 --x2 --y2 or --from-id --to-id, --button, --duration, --mods</td><td>Press, move in steps, release.</td></tr>
+<tr><td>scroll</td><td>optional X Y or --id N, --dy, --dx, --mods</td><td>Wheel notches. Positive dy scrolls down, positive dx scrolls right.</td></tr>
+<tr><td>type</td><td>TEXT or --text, --id N or --x --y, --clear, --enter, --delay</td><td>Optionally clicks the target, then types. A newline in TEXT presses Enter and a tab presses Tab.</td></tr>
+<tr><td>key</td><td>KEYS, --repeat</td><td>Key combinations such as ctrl+s, alt+f4, or a sequence like "ctrl+a delete".</td></tr>
+<tr><td>focus</td><td>TARGET</td><td>Brings the window to the front and reports whether it is focused.</td></tr>
+<tr><td>wait</td><td>MS</td><td>Sleeps up to 600000 milliseconds.</td></tr>
+<tr><td>serve</td><td>--port 8765 --host 127.0.0.1 --token SECRET</td><td>Runs the HTTP API until stopped.</td></tr>
+</tbody>
+</table>
+<h2>Targets and common options</h2>
+<table>
+<thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>--window TITLE</td><td>Case-insensitive title substring; an exact match is preferred.</td></tr>
+<tr><td>--hwnd ID</td><td>Window handle, for example 0x1234 on Windows or an X11 window id on Linux.</td></tr>
+<tr><td>--pid N, --exe NAME</td><td>Select by process id or executable name.</td></tr>
+<tr><td>--foreground</td><td>The current foreground window.</td></tr>
+<tr><td>--no-focus</td><td>Do not focus the target first.</td></tr>
+<tr><td>--settle MS</td><td>Wait after an action, default 200.</td></tr>
+</tbody>
+</table>
+<h2>Platform differences</h2>
+<table>
+<thead><tr><th>Area</th><th>Windows</th><th>Linux</th></tr></thead>
+<tbody>
+<tr><td>Input</td><td>SendInput</td><td>XTEST</td></tr>
+<tr><td>Elements</td><td>UI Automation</td><td>AT-SPI</td></tr>
+<tr><td>State directory</td><td>GUIAUTO_STATE_DIR, else LOCALAPPDATA\guiauto</td><td>GUIAUTO_STATE_DIR, else XDG_STATE_HOME/guiauto, else ~/.local/state/guiauto</td></tr>
+<tr><td>Typing</td><td>unicode (default) or vk method</td><td>Layout keys first, temporary keycode for other characters; the method option has no effect</td></tr>
+<tr><td>Not supported</td><td>Elevated apps without an elevated guiauto, locked sessions</td><td>Native Wayland windows</td></tr>
+</tbody>
+</table>
+<h2>HTTP routes</h2>
+<p>GET or POST on /COMMAND, with options as query string or JSON body in snake_case or kebab-case. GET / returns the help. Input commands (click, move, mousedown, mouseup, drag, scroll, type, key, focus) require POST and answer 405 to GET. A request with an Origin header answers 403, as does a Host header that is not loopback. A wrong or missing token answers 401.</p>
+</main>
+<footer>
+<p>Source and releases: <a href="https://github.com/lmctl-ai/guiauto">github.com/lmctl-ai/guiauto</a>.</p>
+</footer>
+</body>
+</html>

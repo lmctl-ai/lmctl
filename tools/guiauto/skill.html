@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>guiauto skill — guiauto — lmctl.com tools</title>
+<meta name="description" content="guiauto drives graphical desktop applications for an LLM agent.">
+<link rel="stylesheet" href="/tools/style.css">
+
+</head>
+<body>
+<nav>
+<ul>
+<li><a href="/">lmctl.com</a></li>
+<li><a href="/tools/">Tools</a></li>
+<li><a href="/skills/">Skills</a></li>
+<li><a href="/tools/guiauto/">Overview</a></li>
+<li><a href="/tools/guiauto/skill.html">Skill</a></li>
+<li><a href="/tools/guiauto/reference.html">Reference</a></li>
+</ul>
+</nav>
+<main><h1>guiauto skill</h1>
+<p>guiauto drives graphical desktop applications for an LLM agent. It captures annotated screenshots, lists the interactive controls of an application with numbers, and injects real mouse and keyboard input. It runs as a command line tool that prints JSON, or as a local HTTP server with the same commands.</p>
+<h2>Purpose</h2>
+<p>Use guiauto to operate applications that have no API: fill forms, click buttons and menus, read what is on screen and confirm the result. The loop is observe, act, verify. A screenshot shows the window with a grid of real screen coordinates and, with the marks option, a numbered box around every interactive control. The agent then clicks or types by element number or by coordinates, and takes another screenshot to check the outcome.</p>
+<h2>When to use it</h2>
+<p>Choose guiauto when the task needs a real desktop application on Windows or on a Linux X11 session, for example a legacy Win32, WinForms, WPF, GTK or Electron program, an installer, or an end-to-end test of a desktop UI. Prefer an application's own CLI or API when one exists. guiauto cannot control native Wayland windows, so on Linux run the target under X11 (Xorg, XWayland, or a virtual display such as Xvfb).</p>
+<h2>Install</h2>
+<p>Download the archive for the platform from https://github.com/lmctl-ai/guiauto/releases and verify it against SHA256SUMS. The Windows exe is statically linked and can be copied anywhere. On Linux extract the tarball and install the runtime packages (Debian and Ubuntu names): libx11-6, libxtst6, libxrandr2, libatspi2.0-0 and zlib1g. To build from source, use CMake 3.20 or newer with g++, clang or MSVC; the Linux build also needs the matching development packages.</p>
+<pre><code>tar xzf guiauto-TAG-linux-x64.tar.gz
+./guiauto help
+./guiauto info</code></pre>
+<h2>Commands</h2>
+<p>Every command prints one JSON object on stdout. The first group observes, the second acts. Any command accepts a target (window title substring, window handle, process id, executable name or the foreground window) which is focused first unless no-focus is given. Actions wait 200 milliseconds by default (the settle option) so the next screenshot shows the result.</p>
+<pre><code># Observe
+guiauto info
+guiauto windows [--all] [--window TEXT] [--exe NAME] [--pid N]
+guiauto screenshot [TARGET] [--marks] [--grid 100] [--out FILE] [--cursor] [--base64]
+guiauto elements [TARGET] [--name TEXT] [--type Button] [--all]
+
+# Act
+guiauto click X Y | --id N [--button right] [--double] [--mods ctrl+shift]
+guiauto move X Y | --id N
+guiauto drag --x1 100 --y1 200 --x2 400 --y2 200
+guiauto scroll X Y --dy 5
+guiauto type "text" [--id N] [--clear] [--enter]
+guiauto key ctrl+s
+guiauto key "ctrl+a delete"
+guiauto focus --window "Order Entry"
+guiauto wait 500
+
+# Server
+guiauto serve --port 8765</code></pre>
+<h2>Inputs and outputs</h2>
+<p>A screenshot returns the path of a PNG, the image size, the capture rectangle in screen pixels and the scale. With the marks option it also returns the element list: each element has an id, a type such as Button, Edit, CheckBox, ListItem or MenuItem, a name, a rectangle and a center point. The ids are saved to a state file so a later click --id 14 works from a separate process. Ids change on every scan, so always scan again after the screen changes.</p>
+<p>The server exposes the same commands as GET or POST on /COMMAND at 127.0.0.1. Options go in the query string or a JSON body. GET /screenshot?marks=1 returns JSON with image_base64, and format=png returns the raw PNG. Commands that send input require POST.</p>
+<pre><code>curl "http://127.0.0.1:8765/screenshot?marks=1&amp;window=Order+Entry"
+curl -X POST http://127.0.0.1:8765/click -d '{"id": 14}'
+curl -X POST http://127.0.0.1:8765/key -d '{"keys": ["ctrl", "s"]}'</code></pre>
+<h2>Safety rules</h2>
+<p>guiauto moves the real mouse and types on the real keyboard, so it can change or delete data in whatever application has focus. Confirm the target window before destructive actions, take a screenshot first, and do not touch the mouse or keyboard while an action runs. The server binds to 127.0.0.1 by default and binding elsewhere requires a token. It refuses any request with an Origin header, refuses a non-loopback Host header, and requires POST for input commands, so web pages cannot drive the desktop. Run it on a virtual display or a dedicated test session when automating untrusted flows.</p>
+<h2>Worked examples</h2>
+<p>Fill in and submit a form: scan the window, then use the element ids from the list.</p>
+<pre><code>guiauto screenshot --window "Order Entry" --marks
+guiauto type --window "Order Entry" --id 2 --text "1042" --clear --enter
+guiauto click --window "Order Entry" --id 14
+guiauto screenshot --window "Order Entry"</code></pre>
+<p>Click something that has no accessibility element by reading its position off the grid labels of the screenshot.</p>
+<pre><code>guiauto screenshot --window "Canvas App" --grid 50
+guiauto click 450 320 --double</code></pre>
+<p>On a headless Linux machine run guiauto inside a virtual display with its own session bus so toolkits export their accessibility tree.</p>
+<pre><code>xvfb-run -a dbus-run-session -- bash -c 'myapp &amp; sleep 2; guiauto elements'</code></pre>
+<h2>Errors and exit codes</h2>
+<p>Success exits with 0 and prints ok true. Failure exits with 1 and prints ok false with a readable error. A warning field may accompany a successful result, for example when the target window could not be brought to the front.</p>
+<pre><code>guiauto key
+{ "ok": false, "error": "key needs KEYS, e.g. `key ctrl+s` or `key \"ctrl+a delete\"`" }</code></pre>
+<table>
+<thead><tr><th>Error</th><th>Meaning and fix</th></tr></thead>
+<tbody>
+<tr><td>no visible window matches</td><td>The target filter matched nothing. Run guiauto windows and use the exact title, pid or exe.</td></tr>
+<tr><td>no element map yet</td><td>click --id was used before any scan. Run screenshot --marks or elements first.</td></tr>
+<tr><td>element N is not in the latest element map</td><td>Ids change on every scan. Scan again.</td></tr>
+<tr><td>cannot open X display</td><td>Linux only. Set DISPLAY, or use xvfb-run. A Wayland-only session has no X server for guiauto.</td></tr>
+<tr><td>token is required when binding to a non-loopback address</td><td>Pass the token option to serve, or bind to 127.0.0.1.</td></tr>
+</tbody>
+</table>
+<p>Platform limits: on Windows an application running as Administrator needs guiauto to run as Administrator as well, otherwise input is silently dropped, and the screen must be unlocked. On Linux the accessibility tree needs the toolkit's accessibility support enabled (GTK is automatic; Qt needs QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1; Chromium and Electron need --force-renderer-accessibility). Without a tree, use the grid and coordinates.</p>
+<h2>How to verify</h2>
+<p>Verify every action with a fresh observation instead of assuming it worked. Take a screenshot after the action and check the expected change on the image, or run elements with a name filter and check that the control or value is present. Run guiauto info once at the start to confirm the monitors, the cursor position and the foreground window, and run a harmless action such as guiauto move on an empty area to confirm that input reaches the screen.</p>
+<pre><code>guiauto info
+guiauto screenshot --window "Order Entry" --marks
+guiauto elements --window "Order Entry" --name "Saved"</code></pre>
+</main>
+<footer>
+<p>Source and releases: <a href="https://github.com/lmctl-ai/guiauto">github.com/lmctl-ai/guiauto</a>.</p>
+</footer>
+</body>
+</html>
