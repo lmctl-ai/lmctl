@@ -59,9 +59,9 @@
 <thead><tr><th>Area</th><th>Windows</th><th>Linux</th></tr></thead>
 <tbody>
 <tr><td>Input</td><td>SendInput</td><td>XTEST</td></tr>
-<tr><td>Elements</td><td>UI Automation</td><td>AT-SPI</td></tr>
+<tr><td>Elements</td><td>UI Automation</td><td>AT-SPI; a warning field reports a timed-out scan, an empty bus or an app without a tree</td></tr>
 <tr><td>State directory</td><td>GUIAUTO_STATE_DIR, else LOCALAPPDATA\guiauto</td><td>GUIAUTO_STATE_DIR, else XDG_STATE_HOME/guiauto, else ~/.local/state/guiauto</td></tr>
-<tr><td>Typing</td><td>unicode (default) or vk method</td><td>Layout keys first, temporary keycode for other characters; the method option has no effect</td></tr>
+<tr><td>Typing</td><td>unicode (default) or vk method</td><td>Keys of the active layout group first, temporary keycode for other characters; the method option has no effect</td></tr>
 <tr><td>Not supported</td><td>Elevated apps without an elevated guiauto, locked sessions</td><td>Native Wayland windows</td></tr>
 </tbody>
 </table>
