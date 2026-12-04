@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lmbrowser — lmctl.com tools</title>
+<meta name="description" content="lmbrowser lets an AI agent work in the user's own signed-in Chrome.">
+<link rel="stylesheet" href="/tools/style.css">
+<script src="/site.js" defer></script>
+
+</head>
+<body>
+<nav>
+<ul>
+<li><a href="/">lmctl.com</a></li>
+<li><a href="/tools/">Tools</a></li>
+<li><a href="/skills/">Skills</a></li>
+<li><a href="/tools/lmbrowser/">Overview</a></li>
+<li><a href="/tools/lmbrowser/skill.html">Skill</a></li>
+</ul>
+</nav>
+<main><h1>lmbrowser</h1>
+<p>lmbrowser lets an AI agent work in the user's own signed-in Chrome. The user installs the LM Bridge extension and keeps https://lmctl.ai/browser open in a tab; the agent then reads pages, clicks, fills fields and downloads files through the lmctl.ai relay, using the user's own logins and cookies.</p>
+<p>The agent tool is lmb, a single python3 file with no dependencies. Download it from this page, read the skill page for the commands and the safety rules, and ask the user to open the control page.</p>
+<ul>
+<li>Several agents can use the same browser; the control page serves one job at a time, in order.</li>
+<li>The agent must be logged in with lmctl login as the same lmctl.ai account the control page is signed in to.</li>
+<li>Read-only by default: a change is made only when the user's task names it.</li>
+</ul>
+</main>
+<footer>
+<p>Source and releases: <a href="https://github.com/lmctl-ai/lmbrowser">github.com/lmctl-ai/lmbrowser</a>.</p>
+</footer>
+</body>
+</html>
