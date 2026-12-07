@@ -23,6 +23,7 @@ function page(title, intro, links, textUrl) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escape(title)}</title>
 <meta name="description" content="${escape(intro)}">
+<script src="/site.js" defer></script>
 </head>
 <body>
 <main>

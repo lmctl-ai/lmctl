@@ -402,7 +402,8 @@ fn summary(page: Doc) -> string {
 }
 fn render_skills(body: string, title: string, description: string) -> string {
   let template = html.load("scripts/tools/template.html").source();
-  let result = region(template, "layout");
+  # Skills pages stay script-free: drop the shared layout's /site.js tag.
+  let result = str_replace(region(template, "layout"), "<script src=\"/site.js\" defer></script>\n", "");
   result = str_replace(result, "{{TITLE}}", escape(title + " — lmctl skills"));
   result = str_replace(result, "{{DESCRIPTION}}", escape(description));
   result = str_replace(result, "{{ICON}}", "<link rel=\"icon\" type=\"image/png\" href=\"/tools/img/icon.png\">");
@@ -414,7 +415,8 @@ fn render_skills(body: string, title: string, description: string) -> string {
 # The skills index carries its full title (no per-skill suffix).
 fn render_skills_index(body: string, full_title: string, description: string) -> string {
   let template = html.load("scripts/tools/template.html").source();
-  let result = region(template, "layout");
+  # Skills pages stay script-free: drop the shared layout's /site.js tag.
+  let result = str_replace(region(template, "layout"), "<script src=\"/site.js\" defer></script>\n", "");
   result = str_replace(result, "{{TITLE}}", escape(full_title));
   result = str_replace(result, "{{DESCRIPTION}}", escape(description));
   result = str_replace(result, "{{ICON}}", "<link rel=\"icon\" type=\"image/png\" href=\"/tools/img/icon.png\">");

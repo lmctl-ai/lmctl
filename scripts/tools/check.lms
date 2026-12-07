@@ -347,7 +347,8 @@ fn check_page(page: Doc) -> void {
       }
     }
   }
-  if (page.select("script").len() > 1) { finding(file, "head", "at most one copy script is allowed"); }
+  if (page.select("script[src='/tools/lmctl-copy.js']").len() > 1) { finding(file, "head", "at most one copy script is allowed"); }
+  if (page.select("script[src='/site.js']").len() > 1) { finding(file, "head", "at most one /site.js script is allowed"); }
   let id_nodes = page.select("[id]");
   for (i in range(0, id_nodes.len())) {
     let node = id_nodes.at(i);
