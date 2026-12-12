@@ -10,6 +10,7 @@ depends_on: lmctl-ai/lmhtml
 deploys: lmctl-ai/lmprobe
 docs_for: lmctl-ai/lmcode, lmctl-ai/lmcode-js, lmctl-ai/lmcode-python, lmctl-ai/lmdart, lmctl-ai/lmteavm, lmctl-ai/tree-sitter-lmcode, lmctl-ai/tree-sitter-lmscript
 # 26 dependents declare depends_on themselves (not listed)
+deploys: url:www.lmctl.com
 ```
 
 ## Long material in durable-memory/
