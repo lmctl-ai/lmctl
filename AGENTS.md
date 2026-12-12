@@ -2,6 +2,16 @@
 
 Entry point for agents and human operators working on lmctl-website. Essential context only; read durable-memory/ for long-form architecture and historical change rationale.
 
+## Relationships
+
+```repo-map
+repo: lmctl-ai/lmctl
+depends_on: lmctl-ai/lmhtml
+deploys: lmctl-ai/lmprobe
+docs_for: lmctl-ai/lmcode, lmctl-ai/lmcode-js, lmctl-ai/lmcode-python, lmctl-ai/lmdart, lmctl-ai/lmteavm, lmctl-ai/tree-sitter-lmcode, lmctl-ai/tree-sitter-lmscript
+# 26 dependents declare depends_on themselves (not listed)
+```
+
 ## Long material in durable-memory/
 
 - durable-memory/index.md — Generated chapter links and one-line summaries; read this first.
