@@ -32,5 +32,7 @@ rewrites('/lmprobe/guide', '/lmprobe/guide.html');
 rewrites('/skills/lmctl-lead.md', '/skills/lmctl-lead.md');
 rewrites('/quickrun/', '/quickrun/');
 redirects('/lmctl/docs/', '/lmctl/docs');
+redirects('/skills/durable-memory.html', '/skills/agents-durable-memory.html');
+rewrites('/skills/agents-durable-memory.html', '/skills/agents-durable-memory.html');
 assert.equal(run('/x', 'www.lmctl.com').headers.location.value, 'https://lmctl.com/x');
 console.log('lmctl-www-redirect: all routing cases pass');

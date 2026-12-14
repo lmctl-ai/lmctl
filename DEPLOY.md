@@ -168,8 +168,9 @@ crawled. Production absolute lmctl.com URLs are remapped to the selected origin.
   resolution, and rewrites bare `/internal/lmctl` to
   `/internal/lmctl/index.html`. The source now also routes `/tools/*`
   (`/tools` → `/tools/index.html`, `/tools/<tool>` → `/tools/<tool>/index.html`,
-  deeper extensionless pages → `.html`, trailing slash → 301 slashless); that
-  change is an admin deployment step. Index aliases work before and after it;
+  deeper extensionless pages → `.html`, trailing slash → 301 slashless) and
+  301s `/skills/durable-memory.html` to `/skills/agents-durable-memory.html`;
+  publishing those changes is an admin deployment step. Index aliases work before and after it;
   the static workflow never publishes the function. Test: `node tests/infra/lmctl-www-redirect.test.mjs`. lmprobe assets are written with `/lmprobe/...`
   absolute URLs, so no Origin Path is needed. The function does not implement
   404 handling.
