@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill: AGENTS.md and durable memory — lmctl skills</title>
+<meta name="description" content="Use when a new session or agent must understand a repository and pick up its work.">
+<link rel="stylesheet" href="/tools/style.css">
+<link rel="icon" type="image/png" href="/tools/img/icon.png">
+</head>
+<body>
+<nav>
+<ul>
+<li><a href="/">lmctl.com</a></li>
+<li><a href="/tools/">Tools</a></li>
+<li><a href="/skills/">Skills</a></li>
+</ul>
+</nav>
+<main>
+<h1>Skill: AGENTS.md and durable memory</h1>
+<p>Write project knowledge into the repository, so a new session can read it and pick up the work.</p>
+<h2 id="agents-md">1. AGENTS.md in the repository base directory</h2>
+<p>AGENTS.md is the entry point. Say what the repository is, how to build and test it, the rules that are easy to get wrong, and what to read next. Keep it short.</p>
+<h2 id="durable-memory">2. Move detail into durable-memory/</h2>
+<p>Put design notes, decisions, findings and handoffs in durable-memory/, list them in durable-memory/index.md, and link to that index from AGENTS.md. A small repository does not need the directory: AGENTS.md alone is enough.</p>
+<h2 id="monorepo">3. Monorepos: one AGENTS.md per subproject</h2>
+<p>Each subproject has its own AGENTS.md. The root file links to every one, and each links back to the root and to the subprojects it depends on or serves. Use relative links.</p>
+<h2 id="key-mark">4. Key mark: the repo-map block</h2>
+<p>Record relationships in one fenced block marked repo-map, so tools can find them without reading the prose.</p>
+<pre><code>```repo-map
+repo: your-org/web
+depends_on: your-org/api, your-org/ui-kit  # build and runtime
+deploys: url:www.example.com
+```</code></pre>
+<p>Each line reads "this repository KIND target". Kinds are depends_on, deploys, docs_for, fork_of, publishes_to, supersedes and tests; use dependents to name repositories that depend on this one.</p>
+<h2 id="lint">Linting</h2>
+<p>By default lmctl lint checks a team file (.lmc or .lmctl). It does not yet check AGENTS.md: an ok result for a markdown file does not mean its links or repo-map block were checked.</p>
+<h2 id="keep-safe">Keep it safe</h2>
+<p>Commit these files with the project. Keep secrets and machine-local session state out of them. Ask a new session to read AGENTS.md; automatic onboarding is not guaranteed.</p>
+</main>
+<footer>
+<p>Plain HTML skills for humans and agents. Source: <a href="https://github.com/lmctl-ai/lmctl/tree/main/skills">github.com/lmctl-ai/lmctl/skills</a>.</p>
+</footer>
+</body>
+</html>

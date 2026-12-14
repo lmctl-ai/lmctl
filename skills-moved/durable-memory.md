@@ -1,1 +1,1 @@
-Moved to https://lmctl.com/skills/durable-memory.html. This stub will be removed.
+Moved to https://lmctl.com/skills/agents-durable-memory.html. This stub will be removed.
