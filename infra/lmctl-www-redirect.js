@@ -8,9 +8,13 @@
 //   /tools/* pages get .html; trailing slashes 301 to the slashless URL.
 // - For /lmctl/* and /lmprobe/* static pages, redirect trailing slashes to
 //   slashless canonical URLs and append .html to extensionless paths.
-// - 301 the renamed /skills/durable-memory.html to agents-durable-memory.html.
+// - 301 renamed pages listed in REDIRECTS.
 // - Leave root, /opendev/*, /internal/* non-root, assets, and extensioned
 //   requests untouched.
+var REDIRECTS = {
+  '/skills/durable-memory.html': '/skills/agents-durable-memory.html',
+};
+
 function handler(event) {
   var request = event.request;
   var host = request.headers.host.value;
@@ -20,9 +24,9 @@ function handler(event) {
 
   var uri = request.uri;
 
-  // Renamed skill page.
-  if (uri === '/skills/durable-memory.html') {
-    return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: '/skills/agents-durable-memory.html' + queryString(request.querystring) } } };
+  // Renamed pages: add one line to REDIRECTS per move.
+  if (Object.prototype.hasOwnProperty.call(REDIRECTS, uri)) {
+    return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: REDIRECTS[uri] + queryString(request.querystring) } } };
   }
 
   if (uri === '/lmctl' || uri === '/lmctl/') {
