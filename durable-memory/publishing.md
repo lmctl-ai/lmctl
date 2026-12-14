@@ -1,10 +1,10 @@
 # Publishing lmctl.com
 
-Homepage, tools, skills and lmscript tutorial changes publish from main when someone runs the deploy-static workflow by hand. It checks them, uploads changed objects, invalidates their exact URLs and verifies the live site. A push alone publishes nothing.
+Homepage, tools, skills and lmscript tutorial changes publish from main when someone runs the deploy-static workflow by hand. It checks them, uploads changed objects, invalidates their exact URLs and verifies the live site. A push publishes none of these except /tools/, which tools-publish.yml also publishes on push.
 
 ## Static publishing (manual dispatch)
 
-Every workflow in .github/workflows (deploy-static, tools-check, memory-check, deploy) runs only on workflow_dispatch; this is owner policy since commit 767069d (2026-10-26), so reviewed work can sit on main without going live.
+deploy-static, tools-check, memory-check and deploy run only on workflow_dispatch; this is owner policy since commit 767069d (2026-10-26), so reviewed work can sit on main without going live. The exception is tools-publish.yml: by a later owner decision (2026-11-22) it publishes /tools/ when tools/, scripts/tools/ or its other listed inputs change on main. All of them that write the bucket share the site-deploy concurrency group, so a dispatch can wait behind a tools publish.
 
 Commit the change and push it to main, then start the publisher and watch it. A dispatch publishes main as it is, including anyone else's unpublished commits, so look at git log origin/main first.
 

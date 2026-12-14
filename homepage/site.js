@@ -6,7 +6,7 @@
    path (never the query, and the hash only for hash-routed apps), no referrer, no ad signals. Skipped when the browser sends Do Not Track or Global Privacy Control. */
 (function () {
   'use strict';
-  var VERSION = '1';
+  var VERSION = '2';
   // host (without "www.") -> settings. hashRoutes: the site is a hash-routed app, so each route change is reported as a page view.
   var SITES = {
     'lmscript.io': { ga: 'G-EREGNMSD78' },
@@ -19,6 +19,16 @@
   var host = location.hostname.replace(/^www\./, '');
   var site = SITES[host];
   window.lmsite = { version: VERSION, host: host, site: site || null };
+
+  // Moved page: the old page says where it went with <meta name="lmsite-redirect" content="/new/path">. Only a plain path on
+  // this site is accepted (never another host). The query and hash are kept, and the old page is not counted or kept in history.
+  var moved = document.querySelector && document.querySelector('meta[name="lmsite-redirect"]');
+  var to = moved && moved.getAttribute('content');
+  if (to && /^\/[A-Za-z0-9_~-][A-Za-z0-9._~\/-]*$/.test(to) && to !== location.pathname) {
+    location.replace(to + location.search + location.hash);
+    return;
+  }
+
   if (!site) return;                                                 // unknown host (localhost, a preview URL): do nothing
 
   function analytics() {

@@ -36,7 +36,7 @@ Every agentic tool wants to be the whole platform. That leaves you with three ki
 
 This repo is the source of lmctl.com — the homepage and the documentation site (plus the runnable workflows/, skills/, and examples/ catalogs hosted on the site). The lmctl CLI itself is distributed on npm as [@lmctl-ai/lmctl](<https://www.npmjs.com/package/@lmctl-ai/lmctl>).
 
-The companion code-search CLI lmprobe is documented at [lmctl.com/lmprobe](<https://lmctl.com/lmprobe>), distributed as [@lmctl-ai/lmprobe](<https://www.npmjs.com/package/@lmctl-ai/lmprobe>), and has an agent-facing skill at [skills/lmprobe-skill.md](<./skills/lmprobe-skill.md>). The hosted lmprobe manual is sourced from the site/ directory of the public lmprobe repo, normally checked out at ../lmprobe, and published to the s3://lmctl-website-prod/lmprobe/ prefix via [scripts/deploy-lmprobe.sh](<./scripts/deploy-lmprobe.sh>).
+The companion code-search CLI lmprobe is documented at [lmctl.com/lmprobe](<https://lmctl.com/lmprobe>), distributed as [@lmctl-ai/lmprobe](<https://www.npmjs.com/package/@lmctl-ai/lmprobe>), and has an agent-facing skill at [skills/lmprobe-skill.html](<./skills/lmprobe-skill.html>). The hosted lmprobe manual is sourced from the site/ directory of the public lmprobe repo, normally checked out at ../lmprobe, and published to the s3://lmctl-website-prod/lmprobe/ prefix via [scripts/deploy-lmprobe.sh](<./scripts/deploy-lmprobe.sh>).
 
 To work on the docs locally and deploy the site, see [DEPLOY.md](<./DEPLOY.md>):
 

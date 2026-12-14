@@ -8,6 +8,8 @@ Skills have one format: HTML. Author skills/\<stem\>.html using the plain HTML c
 
 The ordered catalog and coordination rules live in scripts/tools/skills.lms. Refresh lmctl-subcommands.lms with python3 scripts/tools/update-lmctl-subcommands.py, which parses installed lmctl --help. Commands in kbd and command code blocks are checked against that list. Cross-skill links always target .html.
 
+A renamed skill keeps a short pointer page at its old URL, listed as retired in scripts/tools/skills.lms. skills/durable-memory.html (renamed to agents-durable-memory.html) also carries meta name="lmsite-redirect" and /site.js, written by scripts/tools/skills.lms, so browsers are forwarded; the checker allows that script only with that meta. A true 301 is listed in infra/lmctl-www-redirect.js and waits for an administrator to publish the function.
+
 skills-moved/ holds 24 hand-written transitional notices, one for each former skill URL and the old Lead alias. Deployment serves them as text/plain, not as skill copies. Remove them after the published transition period. The HTML alias /skills/lmctl-lead.html is a copy of lmctl-lead-skill.html served as text/html. The three index keys (skills, skills/, skills/index.html) stay intact. No Markdown exporter or cross-format drift check participates in this flow.
 
 The original audit and migration comparison are historical evidence in [skills-audit.md](<skills-audit.md>); its HTML-only correction records the consumer review. New /tools/\<tool\>/skill.html pages coexist with these legacy utilities. Preview at /skills/ on the repo-root HTTP server.

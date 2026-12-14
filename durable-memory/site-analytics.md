@@ -5,7 +5,7 @@ summary: Every public page of lmctl.com loads one same-origin script, /site.js, 
 
 # Site analytics - the shared /site.js
 
-lmctl.com measures page views with Google Analytics 4 through one shared script, /site.js. The source of truth is the private repository lmctlhq/lmsite (site.js, tests, scripts/sync.sh). The same file serves lmscript.io, lmnature.com, lmmol.com, neochart.com and egtry.com; it chooses the measurement id from the host name. Add future site-wide features there, not in individual pages.
+lmctl.com measures page views with Google Analytics 4 through one shared script, /site.js. The source of truth is the private repository lmctlhq/lmsite (site.js, test/, scripts/sync.sh). The same file serves lmscript.io, lmnature.com, lmmol.com, neochart.com and egtry.com; it chooses the measurement id from the host name. Add future site-wide features there, not in individual pages. Since version 2 it also forwards a moved page: meta name="lmsite-redirect" content="/new/path" (same-site paths only).
 
 ## What the script does
 
@@ -32,7 +32,7 @@ The measurement id is public. The script is a plain file, not content-hashed, so
 - The tools content contract in scripts/tools/check.lms allowed only /tools/lmctl-copy.js; it now also allows /site.js. The tests/tools/script*.html fixtures carry the new message.
 - Homepage, levels, lmscript tutorials, templates, helloexample, autorun, lmscript commands and quickrun pages have the tag in the head. scripts/build-quickrun.mjs writes it for the generated quickrun page.
 - Docusaurus (/lmctl/) loads it through the scripts list in docusaurus.config.ts.
-- Skills pages do NOT load it. The skills contract (npm run check:skills) forbids any script, because skills are plain HTML for agents. Do not add the tag there.
+- Skills pages do NOT load it. The skills contract (npm run check:skills) forbids any script, because skills are plain HTML for agents. Do not add the tag there. One exception: the short page left at a renamed skill's old URL carries meta name="lmsite-redirect" and this script, so browsers are forwarded; the checker allows the tag only with that meta, and scripts/tools/skills.lms writes both.
 - The lmprobe manual (/lmprobe/) comes from another repository and is not covered here.
 
 ## Content-Security-Policy

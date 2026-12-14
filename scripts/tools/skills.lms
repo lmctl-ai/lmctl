@@ -140,9 +140,12 @@ fn check_page(page: Doc) -> void {
     }
   }
   let allowed = "|html|head|meta|title|link|body|header|nav|main|section|footer|h1|h2|h3|h4|p|ul|ol|li|dl|dt|dd|pre|code|kbd|samp|em|strong|a|table|thead|tbody|tr|th|td|blockquote|hr|figure|figcaption|img|";
+  # Skills are script-free. The one exception: a renamed page's pointer may load /site.js, which forwards browsers.
+  let moved = page.select("head meta[name='lmsite-redirect']").len() == 1;
   for (node in page.select("*")) {
     let tag = node.tag();
     let path = node.path();
+    if (moved && tag == "script" && node.parent().tag() == "head" && node.attr("src") == "/site.js" && node.has_attr("defer") && normalized(node.text()) == "") { continue; }
     if (!str_contains(allowed, "|" + tag + "|")) { finding(file, path, "forbidden element <" + tag + ">"); }
     let attrs = "|";
     if (tag == "html") { attrs = "|lang|"; }
@@ -466,6 +469,10 @@ if (mode != "" && !check) {
     else {
       let content = page.source_outer("main");
       let result = render_skills(content, normalized(heading.at(0).text()), summary(page));
+      # Renamed page: /site.js reads this and forwards the browser; the text link serves everyone else.
+      if (name == "durable-memory") {
+        result = str_replace(result, "</head>", "<meta name=\"lmsite-redirect\" content=\"/skills/agents-durable-memory.html\">\n<script src=\"/site.js\" defer></script>\n</head>");
+      }
       store(path, result, check);
       if (check) { check_page(page); invariants(page); }
     }
