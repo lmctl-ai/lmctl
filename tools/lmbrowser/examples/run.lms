@@ -1,6 +1,6 @@
 # Checks an LM Bridge browser against the pages at https://lmctl.com/tools/lmbrowser/examples/
 # Usage: lmctl browser script run.lms [base-url]        (LMBROWSER_RELAY_NAME picks the browser)
-# It opens its own tabs, prints one pass or FAIL line per check, and closes them.
+# It opens its own tabs, prints one pass or FAIL line per check, closes them, and exits 1 if any check failed.
 base = len(ARGV) > 1 ? ARGV[1] : "https://lmctl.com/tools/lmbrowser/examples/";
 tally = {passed: 0, failed: 0};
 
@@ -15,6 +15,29 @@ fn says(tab, selector, want) {
   return {good: r.ok && has(r.text, want), got: r};
 }
 fn expect(name, tab, selector, want) { s = says(tab, selector, want); check(name, s.good, s.got); }
+
+fn read_checks(tab) {
+  browser_goto(tab, base + "demo-read.html");
+  r = browser_state(tab);
+  check("state: the page is loaded", r.ok && r.get("readyState", "") == "complete" && r.get("title", "") == "Reading — lmbrowser examples", r);
+  expect("read text", tab, "#intro", "known content");
+  r = browser_query(tab, "#prices tbody tr");
+  check("query elements", r.ok && r.get("count", 0) == 3, r);
+  r = browser_query(tab, "#secret");
+  check("a hidden element is reported as not visible", r.ok && r.get("count", 0) == 1 && !r.items[0].visible, r);
+  r = op(tab, "attr", {selector: "#intro", name: "data-kind"});
+  check("read an attribute", r.ok && r.get("value", "") == "intro", r);
+  r = browser_links(tab);
+  check("list links", r.ok && has(r.get("links", []), base + "demo-form.html") && has(r.get("links", []), "https://example.com/"), r);
+  r = browser_html(tab);
+  check("read the HTML", r.ok && has(r.get("html", ""), "<td>Cheese</td>") && r.get("status", 0) == 200, r);
+  r = browser_tabs();
+  check("the tab is listed", r.ok && has(r.get("tabs", []), base + "demo-read.html"), r);
+  r = browser_click(tab, "text=The form");
+  check("click a link by its label", r.ok && has(r.get("url", ""), "demo-form.html"), r);
+  r = browser_text(tab, "#no-such-element");
+  check("a missing element is an error", !r.ok, r);
+}
 
 fn form_checks(tab) {
   check("fill a text field", browser_fill(tab, "#name", "Ada").ok, "fill");
@@ -55,6 +78,8 @@ fn hidden_tab_checks(tab) {
   expect("a hidden tab ignores the button", tab, "#seen-out", "ignored");
   r = op(tab, "show", {});
   check("show puts the tab on screen", r.ok, r);
+  r = op(tab, "maximize", {});
+  check("maximize", r.ok && r.get("window", "") == "maximized", r);
   browser_click(tab, "#seen");
   expect("after show, the button works", tab, "#seen-out", "accepted");
   browser_close(other.tabId);
@@ -76,6 +101,8 @@ fn main_() {
   if (!opened.ok) { return; }
   tab = opened.tabId;
   browser_wait(tab, {idle: true});
+  read_checks(tab);
+  browser_goto(tab, base + "demo-form.html");
   form_checks(tab);
   timing_checks(tab);
   hidden_tab_checks(tab);
@@ -84,3 +111,4 @@ fn main_() {
 }
 main_();
 print(str(tally.passed) + " passed, " + str(tally.failed) + " failed");
+if (tally.failed > 0) { exit(1); }

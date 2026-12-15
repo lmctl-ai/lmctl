@@ -24,16 +24,17 @@
 <p>Pages for trying lmbrowser in your own browser, and for checking it after an update. Nothing you type on them is sent anywhere or saved.</p>
 <h2>Pages</h2>
 <ul>
+<li><a href="/tools/lmbrowser/examples/demo-read.html">Reading</a>: known text, a table and links.</li>
 <li><a href="/tools/lmbrowser/examples/demo-form.html">Form</a>: text fields, a list, a checkbox, a rich text box and submit.</li>
 <li><a href="/tools/lmbrowser/examples/demo-timing.html">Clicks and timing</a>: links that navigate, late content and a button that ignores a hidden tab.</li>
 <li><a href="/tools/lmbrowser/examples/terminal/demo-terminal.html">Terminal</a>: a web terminal (xterm.js) that shows the keys it received.</li>
 </ul>
 <h2>Run all checks</h2>
-<p>Open https://lmctl.ai/browser in the browser you want to test and leave the tab open. On a computer where you have run lmctl login with the same account, download the script, find the browser's name and run it. The script opens its own tabs and closes them.</p>
+<p>Open https://lmctl.ai/browser in the browser you want to test and leave the tab open. On a computer where you have run lmctl login with the same account, download the script, find the browser's name and run it. The script opens its own tabs and closes them. It also maximizes the browser window.</p>
 <pre><kbd>curl -O https://lmctl.com/tools/lmbrowser/examples/run.lms
 lmctl browser browsers
 LMBROWSER_RELAY_NAME=browser-name lmctl browser script run.lms</kbd></pre>
-<p>Each check prints one line starting with pass or FAIL, and the last line counts them.</p>
+<p>Each check prints one line starting with pass or FAIL, and the last line counts them. The exit code is 0 only when every check passed.</p>
 </main>
 <footer>
 <p>Source and releases: <a href="https://github.com/lmctl-ai/lmbrowser">github.com/lmctl-ai/lmbrowser</a>.</p>
