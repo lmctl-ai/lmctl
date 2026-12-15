@@ -57,6 +57,7 @@ fn form_checks(tab) {
 }
 
 fn timing_checks(tab) {
+  browser_goto(tab, base + "demo-timing.html");
   r = browser_click(tab, "#plain");
   check("click a button", r.ok && !r.get("navigated", false), r);
   expect("the click was handled", tab, "#plain-out", "pressed");
