@@ -1,0 +1,86 @@
+# Checks an LM Bridge browser against the pages at https://lmctl.com/tools/lmbrowser/examples/
+# Usage: lmctl browser script run.lms [base-url]        (LMBROWSER_RELAY_NAME picks the browser)
+# It opens its own tabs, prints one pass or FAIL line per check, and closes them.
+base = len(ARGV) > 1 ? ARGV[1] : "https://lmctl.com/tools/lmbrowser/examples/";
+tally = {passed: 0, failed: 0};
+
+fn check(name, good, got) {
+  if (good) { tally.passed = tally.passed + 1; print("pass " + name); }
+  else { tally.failed = tally.failed + 1; print("FAIL " + name + "  " + substr(json_stringify(got), 0, 200)); }
+}
+fn has(text, part) { return index_of(str(text), part) >= 0; }
+fn op(tab, verb, body) { return _br_rpc("/tabs/" + str(tab) + "/" + verb, body); }
+fn says(tab, selector, want) {
+  r = browser_text(tab, selector);
+  return {good: r.ok && has(r.text, want), got: r};
+}
+fn expect(name, tab, selector, want) { s = says(tab, selector, want); check(name, s.good, s.got); }
+
+fn form_checks(tab) {
+  check("fill a text field", browser_fill(tab, "#name", "Ada").ok, "fill");
+  expect("the page saw the typing", tab, "#echo", "Ada");
+  check("fill a text area", browser_fill(tab, "#notes", "two words").ok, "fill");
+  r = browser_fill(tab, "#rich", "typed here");
+  check("fill a rich text box", r.ok, r);
+  r = browser_select(tab, "#size", "Large");
+  check("choose from a list", r.ok && r.get("value", "") == "l", r);
+  r = browser_click(tab, "#agree");
+  check("tick a checkbox", r.ok, r);
+  r = browser_press(tab, "Enter", "#name");
+  check("press Enter", r.ok, r);
+  r = browser_wait(tab, {text: "The form sent"});
+  check("read straight after submitting", r.ok, r);
+  expect("the form sent the values", tab, "#sent", "\"name\":\"Ada\",\"notes\":\"two words\",\"size\":\"l\",\"agree\":\"yes\"");
+}
+
+fn timing_checks(tab) {
+  r = browser_click(tab, "#plain");
+  check("click a button", r.ok && !r.get("navigated", false), r);
+  expect("the click was handled", tab, "#plain-out", "pressed");
+  r = browser_click(tab, "#load");
+  check("click for late content", r.ok, r);
+  r = browser_wait(tab, {text: "content arrived"});
+  check("wait for late content", r.ok, r);
+  r = browser_click(tab, "#link");
+  check("click a link and wait for the page", r.ok && r.get("navigated", false) && has(r.get("url", ""), "from=link"), r);
+  browser_goto(tab, base + "demo-timing.html");
+  r = browser_click(tab, "#later");
+  check("click that navigates half a second later", r.ok && r.get("navigated", false) && has(r.get("url", ""), "from=later"), r);
+}
+
+fn hidden_tab_checks(tab) {
+  browser_goto(tab, base + "demo-timing.html");
+  other = browser_new(base + "demo-done.html");          # a new tab goes in front, hiding the first one
+  browser_click(tab, "#seen");
+  expect("a hidden tab ignores the button", tab, "#seen-out", "ignored");
+  r = op(tab, "show", {});
+  check("show puts the tab on screen", r.ok, r);
+  browser_click(tab, "#seen");
+  expect("after show, the button works", tab, "#seen-out", "accepted");
+  browser_close(other.tabId);
+}
+
+fn terminal_checks(tab) {
+  browser_goto(tab, base + "terminal/demo-terminal.html");
+  r = browser_fill(tab, ".xterm textarea", "hello\n");
+  check("type into a web terminal", r.ok, r);
+  r = browser_press(tab, "Control+C", ".xterm textarea");
+  check("press Control+C", r.ok, r);
+  browser_press(tab, "ArrowUp", ".xterm textarea");
+  expect("the terminal got text, Enter and both keys", tab, "#received", "[\"hello\",\"\\r\",\"\\u0003\",\"\\u001b[A\"]");
+}
+
+fn main_() {
+  opened = browser_new(base + "demo-form.html");
+  check("open a page", opened.ok && opened.title == "Form — lmbrowser examples", opened);
+  if (!opened.ok) { return; }
+  tab = opened.tabId;
+  browser_wait(tab, {idle: true});
+  form_checks(tab);
+  timing_checks(tab);
+  hidden_tab_checks(tab);
+  terminal_checks(tab);
+  browser_close(tab);
+}
+main_();
+print(str(tally.passed) + " passed, " + str(tally.failed) + " failed");

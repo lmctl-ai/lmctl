@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lmbrowser examples — lmbrowser — lmctl.com tools</title>
+<meta name="description" content="Pages for trying lmbrowser in your own browser, and for checking it after an update. Nothing you type on them is sent anywhere or saved.">
+<link rel="stylesheet" href="/tools/style.css">
+<script src="/site.js" defer></script>
+
+</head>
+<body>
+<nav>
+<ul>
+<li><a href="/">lmctl.com</a></li>
+<li><a href="/tools/">Tools</a></li>
+<li><a href="/skills/">Skills</a></li>
+<li><a href="/tools/lmbrowser/">Overview</a></li>
+<li><a href="/tools/lmbrowser/skill.html">Skill</a></li>
+<li><a href="/tools/lmbrowser/examples/">Examples</a></li>
+</ul>
+</nav>
+<main><h1>lmbrowser examples</h1>
+<p>Pages for trying lmbrowser in your own browser, and for checking it after an update. Nothing you type on them is sent anywhere or saved.</p>
+<h2>Pages</h2>
+<ul>
+<li><a href="/tools/lmbrowser/examples/demo-form.html">Form</a>: text fields, a list, a checkbox, a rich text box and submit.</li>
+<li><a href="/tools/lmbrowser/examples/demo-timing.html">Clicks and timing</a>: links that navigate, late content and a button that ignores a hidden tab.</li>
+<li><a href="/tools/lmbrowser/examples/terminal/demo-terminal.html">Terminal</a>: a web terminal (xterm.js) that shows the keys it received.</li>
+</ul>
+<h2>Run all checks</h2>
+<p>Open https://lmctl.ai/browser in the browser you want to test and leave the tab open. On a computer where you have run lmctl login with the same account, download the script, find the browser's name and run it. The script opens its own tabs and closes them.</p>
+<pre><kbd>curl -O https://lmctl.com/tools/lmbrowser/examples/run.lms
+lmctl browser browsers
+LMBROWSER_RELAY_NAME=browser-name lmctl browser script run.lms</kbd></pre>
+<p>Each check prints one line starting with pass or FAIL, and the last line counts them.</p>
+</main>
+<footer>
+<p>Source and releases: <a href="https://github.com/lmctl-ai/lmbrowser">github.com/lmctl-ai/lmbrowser</a>.</p>
+</footer>
+</body>
+</html>

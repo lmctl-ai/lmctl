@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clicks and timing — lmbrowser examples</title>
+<meta name="description" content="Slow links, late content and a button that ignores a hidden tab.">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body data-page="timing">
+<main>
+<h1>Clicks and timing</h1>
+<p><button id="plain" type="button">Press me</button> <output id="plain-out">not pressed</output></p>
+<p><a id="link" href="/tools/lmbrowser/examples/demo-done.html?from=link">A link</a></p>
+<p><button id="later" type="button">Go to another page after half a second</button></p>
+<p><button id="load" type="button">Load content in 3 seconds</button></p>
+<div id="slot"></div>
+<p><button id="seen" type="button">Works only while this tab is on screen</button> <output id="seen-out">not pressed</output></p>
+<p>Some sites do nothing with a click while their tab is hidden. This button imitates that: show the tab first, then click.</p>
+<p><a href="/tools/lmbrowser/examples/">All examples</a></p>
+</main>
+<script src="boot.js"></script>
+</body>
+</html>
