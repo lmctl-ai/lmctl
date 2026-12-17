@@ -34,7 +34,10 @@ deploys: url:www.example.com
 ```</code></pre>
 <p>Each line reads "this repository KIND target". Kinds are depends_on, deploys, docs_for, fork_of, publishes_to, supersedes and tests; use dependents to name repositories that depend on this one.</p>
 <h2 id="lint">Linting</h2>
-<p>By default lmctl lint checks a team file (.lmc or .lmctl). It does not yet check AGENTS.md: an ok result for a markdown file does not mean its links or repo-map block were checked.</p>
+<p>Run lmctl lint AGENTS.md. The extension chooses the check: a .md file is checked as markdown, and any other file as a team file (.lmc or .lmctl). The markdown check needs lmctl 0.2.533 or later; older versions can answer ok without checking a markdown file. It is offline and optional.</p>
+<p>In any markdown file, a relative link to a missing file is an error (a warning when only the .md is left off), and a #anchor that no heading has is a warning.</p>
+<p>In a file named AGENTS.md, a bad repo-map block is also an error: a second block, a line that is not "key: target, target", an unknown key, a missing or malformed target, a repo line that is not the git origin, or an unclosed block. It warns when a durable-memory folder beside the file is not linked, and when a subdirectory AGENTS.md and its parent do not link each other.</p>
+<p>Links and blocks inside code blocks, inline code and HTML comments are not read. The command exits with a non-zero status when there is an error.</p>
 <h2 id="keep-safe">Keep it safe</h2>
 <p>Commit these files with the project. Keep secrets and machine-local session state out of them. Ask a new session to read AGENTS.md; automatic onboarding is not guaranteed.</p>
 </main>
