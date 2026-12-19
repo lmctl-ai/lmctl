@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson frame — lmbrowser examples</title>
+<meta name="description" content="A frame with a field, a check and a frame inside it.">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body data-page="lesson">
+<main>
+<h1>Lesson frame</h1>
+<p>What is six times seven?</p>
+<p><input id="answer" aria-label="Answer" autocomplete="off"> <button id="check" type="button">Check</button></p>
+<p id="result">not checked</p>
+<iframe name="inner" title="Inner" src="frame-inner.html" width="100%" height="150"></iframe>
+</main>
+<script src="boot.js"></script>
+</body>
+</html>

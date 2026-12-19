@@ -26,3 +26,13 @@ if (page === 'timing') {
     byId('seen-out').textContent = document.visibilityState === 'visible' ? 'accepted' : 'ignored: the tab was hidden';
   });
 }
+
+if (page === 'lesson') {
+  const check = () => { byId('result').textContent = byId('answer').value === '42' ? 'correct' : 'wrong'; };
+  byId('check').addEventListener('click', check);
+  byId('answer').addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+}
+
+if (page === 'inner') {
+  byId('deep').addEventListener('click', () => { byId('deep-out').textContent = 'deep pressed'; });
+}

@@ -86,6 +86,30 @@ fn hidden_tab_checks(tab) {
   browser_close(other.tabId);
 }
 
+fn frame_checks(tab) {
+  # frame: part of the frame's URL. The same verbs, with {frame: "..."}, work inside a frame, also one of another site.
+  browser_goto(tab, base + "demo-frames.html");
+  browser_wait(tab, {selector: "#top-note"});
+  r = op(tab, "text", {selector: "h1", frame: "frame-lesson"});
+  check("frame: read the text of a frame", r.ok && has(r.get("text", ""), "Lesson frame"), r);
+  r = op(tab, "text", {selector: "h1"});
+  check("frame: no frame means the page itself", r.ok && has(r.get("text", ""), "Frames") && !has(r.get("text", ""), "Lesson"), r);
+  r = op(tab, "text", {selector: "h1", frame: "example.com"});
+  check("frame: read a frame of another site", r.ok && has(r.get("text", ""), "Example Domain"), r);
+  r = op(tab, "text", {selector: "h1", frame: "frame-inner"});
+  check("frame: a frame inside a frame", r.ok && has(r.get("text", ""), "Inner frame"), r);
+  r = op(tab, "fill", {selector: "#answer", value: "42", frame: "frame-lesson"});
+  check("frame: fill a field in a frame", r.ok, r);
+  r = op(tab, "press", {key: "Enter", selector: "#answer", frame: "frame-lesson"});
+  check("frame: press a key in a frame", r.ok, r);
+  r = op(tab, "wait", {text: "correct", frame: "frame-lesson", timeoutMs: 5000});
+  check("frame: wait for text in a frame", r.ok, r);
+  r = op(tab, "text", {selector: "#result", frame: "frame-lesson"});
+  check("frame: the page in the frame reacted", r.ok && has(r.get("text", ""), "correct"), r);
+  r = op(tab, "text", {selector: "h1", frame: "no-such-frame"});
+  check("frame: an unknown frame is an error that lists the frames", !r.ok && has(r.get("error", ""), "frame-lesson"), r);
+}
+
 fn terminal_checks(tab) {
   browser_goto(tab, base + "terminal/demo-terminal.html");
   r = browser_fill(tab, ".xterm textarea", "hello\n");
@@ -107,6 +131,7 @@ fn main_() {
   form_checks(tab);
   timing_checks(tab);
   hidden_tab_checks(tab);
+  frame_checks(tab);
   terminal_checks(tab);
   browser_close(tab);
 }
