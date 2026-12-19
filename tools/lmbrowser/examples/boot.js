@@ -36,3 +36,12 @@ if (page === 'lesson') {
 if (page === 'inner') {
   byId('deep').addEventListener('click', () => { byId('deep-out').textContent = 'deep pressed'; });
 }
+
+if (page === 'frameset') {
+  // A frameset takes the place of the body: the page becomes a menu frame and a content frame.
+  const frame = (name, src, title) => Object.assign(document.createElement('frame'), { name, src, title });
+  const frameset = document.createElement('frameset');
+  frameset.cols = '30%,70%';
+  frameset.append(frame('menu', 'demo-frame-menu.html', 'Menu'), frame('content', 'demo-frame-lesson.html', 'Content'));
+  document.body = frameset;
+}

@@ -2,11 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frameset — lmbrowser examples</title>
+<meta name="description" content="A frameset with a menu frame and a content frame.">
+<link rel="stylesheet" href="demo.css">
 </head>
-<frameset cols="30%,70%">
-<frame name="menu" src="frame-menu.html" title="Menu">
-<frame name="content" src="frame-lesson.html" title="Content">
-<noframes><body><p>This browser shows no frames. <a href="demo-frames.html">Frames with iframes</a>.</p></body></noframes>
-</frameset>
+<body data-page="frameset">
+<main>
+<h1>Frameset</h1>
+<p>The script replaces this page with a frameset of two frames. Without it, open them one by one:</p>
+<ul>
+<li><a href="demo-frame-menu.html">Menu frame</a></li>
+<li><a href="demo-frame-lesson.html">Content frame</a></li>
+<li><a href="demo-frames.html">Frames with iframes</a></li>
+</ul>
+</main>
+<script src="boot.js"></script>
+</body>
 </html>
