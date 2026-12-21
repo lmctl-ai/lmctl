@@ -108,6 +108,19 @@ fn frame_checks(tab) {
   check("frame: the page in the frame reacted", r.ok && has(r.get("text", ""), "correct"), r);
   r = op(tab, "text", {selector: "h1", frame: "no-such-frame"});
   check("frame: an unknown frame is an error that lists the frames", !r.ok && has(r.get("error", ""), "frame-lesson"), r);
+  # A frame that rewrote its own address to the page's (as the Oracle Cloud console does) is still found by its src, id or title.
+  browser_goto(tab, base + "demo-frame-rewrite.html");
+  browser_wait(tab, {selector: "#top-note"});
+  r = op(tab, "text", {selector: "h1", frame: "frame-rewrite-inner"});
+  check("frame: found by the iframe's src after it rewrote its address", r.ok && has(r.get("text", ""), "Create instance"), r);
+  r = op(tab, "text", {selector: "h1", frame: "sandbox-content"});
+  check("frame: found by the iframe's id", r.ok && has(r.get("text", ""), "Create instance"), r);
+  r = op(tab, "text", {selector: "h1", frame: "Content body"});
+  check("frame: found by the iframe's title", r.ok && has(r.get("text", ""), "Create instance"), r);
+  r = op(tab, "fill", {selector: "#shape", value: "A1", frame: "sandbox-content"});
+  check("frame: fill a field in it, though the frame is only 63 px high", r.ok, r);
+  r = op(tab, "frames", {});
+  check("frames: lists the frames with src, id and title", r.ok && len(r.get("frames", [])) == 1 && has(json_stringify(r.frames), "sandbox-content"), r);
 }
 
 fn terminal_checks(tab) {
