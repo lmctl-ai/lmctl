@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Create compute instance</title>
+<link rel="stylesheet" href="../../demo.css">
+</head>
+<body>
+<main>
+<h1>Create compute instance</h1>
+<p>Create an instance to deploy and run applications.</p>
+<h2>Basic information</h2>
+<p><label for="name">Name</label> <input id="name" aria-label="Name" value="instance-1"></p>
+<h2>Image and shape</h2>
+<p><label for="shape">Shape</label> <select id="shape" aria-label="Shape"><option>VM.Standard.E2.1.Micro</option><option>VM.Standard.A1.Flex</option></select></p>
+<h2>Boot volume</h2>
+<p><label for="boot">Boot volume size (GB)</label> <input id="boot" aria-label="Boot volume size" value="50"></p>
+<h2>Add SSH keys</h2>
+<p><label><input type="radio" name="ssh" id="ssh-generate" checked> Generate a key pair for me</label>
+<label><input type="radio" name="ssh" id="ssh-upload"> Upload public key files</label></p>
+<p><button id="create" type="button">Create</button></p>
+<p id="made"></p>
+</main>
+<script>
+document.getElementById('create').addEventListener('click', function () {
+  document.getElementById('made').textContent = 'created ' + document.getElementById('name').value + ' on ' + document.getElementById('shape').value;
+});
+function report() { try { parent.postMessage({ type: 'height', value: document.documentElement.scrollHeight }, '*'); } catch (e) { /* no parent */ } }
+if (window.ResizeObserver) new ResizeObserver(report).observe(document.body);
+report();
+// The console shows its own address in the frame once loaded.
+try { history.replaceState(null, '', '/tools/lmbrowser/examples/demo-frame-rewrite.html'); } catch (e) { /* not same-origin */ }
+</script>
+</body>
+</html>
