@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Create compute instance</title>
-<link rel="stylesheet" href="../../demo.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create compute instance — lmbrowser examples</title>
+<meta name="description" content="The content frame of the console example: a create-instance form that reports its height and rewrites its own address.">
+<link rel="stylesheet" href="demo.css">
 </head>
-<body>
+<body data-page="compute">
 <main>
 <h1>Create compute instance</h1>
 <p>Create an instance to deploy and run applications.</p>
@@ -21,15 +23,6 @@
 <p><button id="create" type="button">Create</button></p>
 <p id="made"></p>
 </main>
-<script>
-document.getElementById('create').addEventListener('click', function () {
-  document.getElementById('made').textContent = 'created ' + document.getElementById('name').value + ' on ' + document.getElementById('shape').value;
-});
-function report() { try { parent.postMessage({ type: 'height', value: document.documentElement.scrollHeight }, '*'); } catch (e) { /* no parent */ } }
-if (window.ResizeObserver) new ResizeObserver(report).observe(document.body);
-report();
-// The console shows its own address in the frame once loaded.
-try { history.replaceState(null, '', '/tools/lmbrowser/examples/demo-frame-rewrite.html'); } catch (e) { /* not same-origin */ }
-</script>
+<script src="boot.js"></script>
 </body>
 </html>

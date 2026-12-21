@@ -45,3 +45,21 @@ if (page === 'frameset') {
   frameset.append(frame('menu', 'demo-frame-menu.html', 'Menu'), frame('content', 'demo-frame-lesson.html', 'Content'));
   document.body = frameset;
 }
+
+if (page === 'frame-rewrite') {
+  // The content reports its height; the shell resizes the frame only while the tab is in front (hidden tabs skip layout work, so a frame
+  // driven from a background tab can stay collapsed until the tab is shown).
+  window.addEventListener('message', event => {
+    if (!event.data || event.data.type !== 'height' || document.visibilityState !== 'visible') return;
+    byId('sandbox-maui-preact-container').style.height = Math.min(Number(event.data.value) || 63, 2000) + 'px';
+  });
+}
+
+if (page === 'compute') {
+  byId('create').addEventListener('click', () => { byId('made').textContent = 'created ' + byId('name').value + ' on ' + byId('shape').value; });
+  const report = () => { try { parent.postMessage({ type: 'height', value: document.documentElement.scrollHeight }, '*'); } catch (e) { /* no parent */ } };
+  if (window.ResizeObserver) new ResizeObserver(report).observe(document.body);
+  report();
+  // The console shows its own address in the frame once loaded.
+  try { history.replaceState(null, '', '/tools/lmbrowser/examples/demo-frame-rewrite.html'); } catch (e) { /* not same-origin */ }
+}
