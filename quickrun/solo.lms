@@ -1,9 +1,9 @@
 // description: Create one Lead, seed it, and open its native terminal.
 // autorun-role: Lead provider=claude model=claude-sonnet-5-5
 // requires: lmctl 0.2.374 or newer. Update: npm install -g @lmctl-ai/lmctl@latest
-// Older lmctl leaves the role names below as they are; stop with that advice before anything is written.
+// Nothing filled in the role names below (older lmctl, lmscript, or a copy edited in part): stop before anything is written.
 if (split("@role(Lead.provider)", "(")[0] == "@role") {
-  println("This sample needs lmctl 0.2.374 or newer. Update: npm install -g @lmctl-ai/lmctl@latest");
+  println("The roles in this script are not filled in. Run it with lmctl quickrun, which needs lmctl 0.2.374 or newer (update: npm install -g @lmctl-ai/lmctl@latest), or replace every @role(...) with your provider and model, also in this check.");
   lm_exit(1);
 }
 file = path_join(Directory, "solo.lmctl");

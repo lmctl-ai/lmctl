@@ -30,12 +30,12 @@ try {
     for (const role of roles) for (const field of ['provider', 'model']) assert.ok(source.includes(`@role(${role}.${field})`), `${file}: @role(${role}.${field}) is not used`);
     const used = new Set([...source.matchAll(/@role\(([A-Za-z0-9_-]+)\.(?:provider|model)\)/g)].map(match => match[1]));
     assert.deepEqual([...used].sort(), [...roles].sort(), `${file}: @role names differ from the declared roles`);
-    assert.match(source, /needs lmctl 0\.2\.374 or newer\. Update: npm install -g @lmctl-ai\/lmctl@latest/, `${file}: no version advice`);
+    assert.match(source, /are not filled in\. Run it with lmctl quickrun, which needs lmctl 0\.2\.374 or newer \(update: npm install -g @lmctl-ai\/lmctl@latest\), or replace every @role\(\.\.\.\)/, `${file}: no advice for unfilled roles`);
   }
   const sourceOf = async name => process.env.QUICKRUN_REMOTE === '1' ? await (async () => { const response = await fetch(`https://lmctl.com/quickrun/${name}.lms`); assert.ok(response.ok, `GET ${name}.lms: ${response.status}`); return response.text(); })() : readFileSync(join(catalog, `${name}.lms`), 'utf8');
   const standIn = async name => {
     const mapped = (await sourceOf(name)).split('\n').filter(line => !roleLine.test(line)).join('\n').replace(/@role\([A-Za-z0-9_-]+\.provider\)/g, 'ClaudeMock').replace(/@role\([A-Za-z0-9_-]+\.model\)/g, 'mock-default');
-    assert.doesNotMatch(mapped, /@role\(|autorun-role/, `${name}: a role was left unfilled`);
+    assert.doesNotMatch(mapped, /@role\([A-Za-z]|autorun-role/, `${name}: a role was left unfilled`);
     const dir = join(root, 'scripts'); mkdirSync(dir, { recursive: true });
     const file = join(dir, `${name}.lms`); writeFileSync(file, mapped);
     return file;
@@ -83,8 +83,8 @@ try {
     const old = spawnSync(process.env.LMCTL_BIN || 'lmctl', ['--non-interactive', 'script', join(catalog, file), 'a request'], { cwd: oldCwd, env, encoding: 'utf8', timeout: 30000 });
     assert.ifError(old.error);
     assert.equal(old.status, 1, `${file}: ${old.stderr}`);
-    assert.match(old.stdout, /This sample needs lmctl 0\.2\.374 or newer\. Update: npm install -g @lmctl-ai\/lmctl@latest/, file);
+    assert.match(old.stdout, /roles in this script are not filled in\. Run it with lmctl quickrun, which needs lmctl 0\.2\.374 or newer \(update: npm install -g @lmctl-ai\/lmctl@latest\), or replace every @role\(\.\.\.\) with your provider and model, also in this check\./, file);
     assert.deepEqual(readdirSync(oldCwd), [], `${file}: wrote files before the version advice`);
   }
-  console.log(`PASS roles not filled in: ${files.length} samples print the version advice; exit 1; nothing written`);
+  console.log(`PASS roles not filled in: ${files.length} samples say how to run or fill in; exit 1; nothing written`);
 } finally { rmSync(root, { recursive: true, force: true }); }
