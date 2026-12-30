@@ -22,12 +22,12 @@ its own CLI and config directory; lmctl just drives them.
 ## Install lmctl
 
 ```bash
-npm install -g https://github.com/lmctl-ai/lmctl/releases/download/v0.2.549/lmctl-0.2.549.tgz
+npm install -g https://github.com/lmctl-ai/lmctl/releases/download/v0.2.551/lmctl-0.2.551.tgz
 lmctl --version
 ```
 
 After `npm install -g`, the `lmctl` command is on your `PATH`. This installs
-lmctl 0.2.549, the first version with `lmctl team`. The npm registry still
+lmctl 0.2.551; `lmctl team` needs 0.2.549 or newer. The npm registry still
 has an older version, so `npm install -g @lmctl-ai/lmctl` does not give you
 `lmctl team` yet.
 

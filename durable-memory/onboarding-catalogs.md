@@ -24,7 +24,7 @@ The seven quickrun/*.lms samples declare their roles with // autorun-role: lines
 
 ## Creating teams and the legacy templates
 
-lmctl team (0.2.549 or newer) replaced lmctl plan and lmctl init, which end with 0.2.551. lmctl team FOLDER --agent NAME:PROVIDER[:MODEL] writes FOLDER/FOLDER.lmctl, named after the folder, not team.lmctl. In an empty test home use the provider name ClaudeMock (exact case) with LMCTL_ENABLE_MOCK_PROVIDER=1; a real provider that is not signed in is refused and nothing is written. Do not use lmctl team list or answer n at the Add another agent question with --typed in examples for 0.2.549; both were faulty there.
+lmctl team (0.2.549 or newer) replaced lmctl plan and lmctl init, which 0.2.551 removed (they now print that the command has been retired). lmctl team FOLDER --agent NAME:PROVIDER[:MODEL] writes FOLDER/FOLDER.lmctl, named after the folder, not team.lmctl. In an empty test home use the provider name ClaudeMock (exact case) with LMCTL_ENABLE_MOCK_PROVIDER=1; a real provider that is not signed in is refused and nothing is written. Do not use lmctl team list or answer n at the Add another agent question with --typed in examples for 0.2.549; both were faulty there.
 
 The templates/NAME.lmctl files still take their providers from the three [ProviderN] slots of the properties file, which nothing writes any more; templates/index.html shows how to write it by hand. Every dollar-brace token in a template is parsed, also inside a comment: a comment that writes a range of slots that way makes quickrun fail with Invalid template reference.
 
