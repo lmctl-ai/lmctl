@@ -1,8 +1,16 @@
 // description: Have a Lead draft a deliverable and a Reviewer assess it against criteria.
-// requires: properties-capable lmctl (PROPS; standalone lmscript)
+// autorun-role: Lead provider=claude model=claude-sonnet-5-5
+// autorun-role: Reviewer provider=codex model=gpt-6.1-sol
 // Provider permission modes vary; these prompts are not a security boundary.
+// requires: lmctl 0.2.374 or newer. Update: npm install -g @lmctl-ai/lmctl@latest
+// Nothing filled in the role names below (older lmctl, lmscript, or a copy edited in part): stop before anything is written.
+if (split("@role(Lead.provider)", "(")[0] == "@role") {
+  println("The roles in this script are not filled in. Run it with lmctl quickrun, which needs lmctl 0.2.374 or newer (update: npm install -g @lmctl-ai/lmctl@latest), or replace every @role(...) with your provider and model, also in this check.");
+  lm_exit(1);
+}
 if (len(ARGV) == 0 || trim(str(ARGV[0])) == "") {
   println("Usage: lmctl quickrun review-auto \"your request\"");
+  println("For a saved copy of this script: lmscript ./review-auto.lms \"your request\"");
   lm_exit(1);
 }
 run_dir = path_join(Directory, f"review-auto-{timestamp()}");
@@ -11,8 +19,8 @@ mkdir(run_dir);
 team = path_join(run_dir, "team.lmctl");
 write_file_exclusive(team, f"""# Review auto
 
-_MEMBER_ alias=Lead provider={json_stringify(PROPS.Provider1.provider)} model={json_stringify(PROPS.Provider1.model1)}
-_MEMBER_ alias=Reviewer provider={json_stringify(PROPS.Provider2.provider)} model={json_stringify(PROPS.Provider2.model1)}
+_MEMBER_ alias=Lead provider=@role(Lead.provider) model=@role(Lead.model)
+_MEMBER_ alias=Reviewer provider=@role(Reviewer.provider) model=@role(Reviewer.model)
 """);
 require(lm_seed(team).status == "ok", f"Could not seed {team}");
 draft_file = path_join(run_dir, "draft.txt");

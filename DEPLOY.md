@@ -212,9 +212,10 @@ to regenerate both indexes. Publish with `bash scripts/deploy-quickrun.sh`.
 It uploads only `/quickrun` assets, sets correct HTML/plain-text content types,
 and waits for invalidation of that prefix before checking the public bytes. The CLI fetches `index.txt` and named scripts live;
 adding samples using existing LMScript APIs does not need a new lmctl release.
-Modern scripts access user properties via `PROPS.Provider1.provider` and
-`PROPS.Provider1.model1`, and format commands using `cmd_render` (legacy bare
-globals `Provider1..3`, `Model1..3`, and `shell_quote` are deprecated in modern lmctl).
+The samples do not read a properties file. Each declares its roles in leading
+`// autorun-role: NAME provider=... model=...` comments and uses `@role(NAME.provider)`
+and `@role(NAME.model)`; lmctl 0.2.374 or newer fills these in, and each sample
+starts with a guard that tells older clients to update. Format commands with `cmd_render`.
 Keep remote samples self-contained; relative imports are for local scripts.
 
 Before deploying, use the candidate or current CLI to run the bundled sample
@@ -224,8 +225,11 @@ regressions with mock providers (no AI calls):
 LMCTL_BIN=/absolute/path/to/lmctl node scripts/test-quickrun.mjs
 ```
 
-The test checks catalog/index consistency and exercises `solo` and `review` in
-isolated workspaces, including existing-file preservation. Add appropriate
+The test checks catalog/index consistency, that every sample declares and uses its
+roles and carries the version guard, and exercises `solo`, `review` and `hello` in
+isolated workspaces, including existing-file preservation. It runs copies with the
+roles filled in for the stand-in provider, so no real provider starts even where one
+is installed. Add appropriate
 coverage when publishing a new sample with a different contract.
 
 Skills are HTML only. `build:skills` decorates HTML and generates the grouped
