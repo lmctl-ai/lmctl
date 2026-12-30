@@ -26,7 +26,7 @@
 <p>Two tiers, both usable by a human or an LLM. <strong>The CLI</strong> — <code>lmctl team</code>, <code>lmctl lint</code>, and so on — handles simple things directly, and restricts what either of you can do to exactly that: fine, right up until the job stops being simple. <strong>lmscript</strong> is what you switch to when it does — but only where it actually buys something. A script that just re-types a CLI command as an argv array has gained nothing; <strong>lmscript does not wrap the CLI</strong>. The real value is calling lmctl's own internals directly, which expose fine control the command line deliberately doesn't — <code>lm_agent</code>'s first prompt, for example, is entirely yours to write, where <code>lmctl seed</code>/<code>lmctl hello</code> always send the same generic one. <code>--save-script</code> is the bridge to that, not a code generator: the point where the CLI stopped being enough and you continue from where you were.</p>
 
 <h2>Prerequisite</h2>
-<p>Every script dispatches to a real provider CLI. Run <code>lmctl install status</code> to see which provider CLIs are on this machine (<code>lmctl install list</code> shows those lmctl can install), and <code>lmctl ratelimit</code> any time to see which ones are actually working right now.</p>
+<p>Every script dispatches to a real provider CLI. Run <code>lmctl team</code> (lmctl 0.2.549 or newer) to see in its provider list which provider CLIs are installed and signed in (leave it with Ctrl+C; <code>lmctl install list</code> shows those lmctl can install), and <code>lmctl ratelimit</code> any time to see which ones are actually working right now.</p>
 
 <h2>Available</h2>
 <ul>

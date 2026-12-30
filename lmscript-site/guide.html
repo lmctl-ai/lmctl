@@ -116,7 +116,7 @@ agent_close(agent, status)</code></pre>
 <tr><td>Missing map key or list index</td><td>Use has(key) or get(key, default) before reading optional data.</td></tr>
 <tr><td>Check error in a native block</td><td>Compare the call and types with the host's schema summary; use its JSON schema output for compiler input and match the pinned host release.</td></tr>
 <tr><td>require failed or run-time error</td><td>Read the located diagnostic, correct the input or condition, then rerun --check before the script.</td></tr>
-<tr><td>Provider unavailable</td><td>Run lmctl install status to see which provider CLIs are on this machine and lmctl install list for those lmctl can install. Sign in to one, then rerun the team workflow.</td></tr>
+<tr><td>Provider unavailable</td><td>Run lmctl team (lmctl 0.2.549 or newer): its provider list says which provider CLIs are installed and signed in; leave it with Ctrl+C. Install a missing one with lmctl install NAME, sign in to it, then rerun the team workflow.</td></tr>
 </tbody></table>
 <h2 id="exit-codes">Exit codes</h2>
 <ul><li>0: success, including successful check or dry run.</li><li>1: run-time failure, failed require/assert, or usage error.</li><li>2: static/check failure or failed explicit dry run.</li><li>Other values may be requested by exit(code); signals use 130 or 143.</li></ul>

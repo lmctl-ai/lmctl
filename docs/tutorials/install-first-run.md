@@ -38,9 +38,10 @@ lmctl upgrade lmctl
 ```
 
 From 0.2.548 on, lmctl updates itself from its
-[GitHub releases](https://github.com/lmctl-ai/lmctl/releases/latest); it also
-checks by itself once a day. With 0.2.546 or older, run the install line above
-once; after that `lmctl upgrade lmctl` keeps it current.
+[GitHub releases](https://github.com/lmctl-ai/lmctl/releases/latest). While the
+lmctl daemon runs, it also does this by itself every six hours. With 0.2.546 or
+older, run the install line above once; after that `lmctl upgrade lmctl` keeps
+it current.
 
 ## Install & authenticate a provider
 

@@ -57,7 +57,7 @@
 <p>Beyond the script itself: run your own tests before you push, and get a peer to review the workflow — author != reviewer applies to its author too.</p>
 <h2 id="a-complete-example">A complete example</h2>
 <p>Words and a skeleton only teach shape. This is the smallest thing that is still a real, runnable workflow — one participant, one turn, every guard that matters. Read both files top to bottom in one sitting; that's the point of it. Everything larger is this plus more steps.</p>
-<p>Prerequisite: you need at least one AI provider CLI installed and configured — lmctl install status shows which provider CLIs are on your machine, and lmctl ratelimit shows you which ones are currently working. Without that, this example (and any workflow) has nothing to dispatch to.</p>
+<p>Prerequisite: you need at least one AI provider CLI installed and configured — the provider list of lmctl team (lmctl 0.2.549 or newer) says which ones are installed and signed in, and lmctl ratelimit shows you which ones are currently working. Without that, this example (and any workflow) has nothing to dispatch to.</p>
 <p>minimal.lms:</p>
 <pre><code>if (len(args) &lt; 1) { println("usage: lmctl script minimal.lms REQUEST.json"); lm_exit(2); }
 if (!file_exists(args[0])) { lm_error("no request form at " + args[0]); lm_exit(2); }
