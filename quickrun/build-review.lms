@@ -1,5 +1,7 @@
 // description: Turn a request into a Lead spec, a Coder implementation, and a Reviewer assessment.
-// requires: properties-capable lmctl (PROPS; standalone lmscript)
+// autorun-role: Lead provider=claude model=claude-sonnet-5-5
+// autorun-role: Reviewer provider=codex model=gpt-6.1-sol
+// autorun-role: Coder provider=agy model=gemini-4-hydrogen-medium
 // Coder prompts can request code and test evidence; provider permission modes vary and are not enforced uniformly.
 if (len(ARGV) == 0 || trim(str(ARGV[0])) == "") {
   println("Usage: lmctl quickrun build-review \"your request\"");
@@ -11,9 +13,9 @@ mkdir(run_dir);
 team = path_join(run_dir, "team.lmctl");
 write_file_exclusive(team, f"""# Build review
 
-_MEMBER_ alias=Lead provider={json_stringify(PROPS.Provider1.provider)} model={json_stringify(PROPS.Provider1.model1)}
-_MEMBER_ alias=Reviewer provider={json_stringify(PROPS.Provider2.provider)} model={json_stringify(PROPS.Provider2.model1)}
-_MEMBER_ alias=Coder provider={json_stringify(PROPS.Provider3.provider)} model={json_stringify(PROPS.Provider3.model1)}
+_MEMBER_ alias=Lead provider=@role(Lead.provider) model=@role(Lead.model)
+_MEMBER_ alias=Reviewer provider=@role(Reviewer.provider) model=@role(Reviewer.model)
+_MEMBER_ alias=Coder provider=@role(Coder.provider) model=@role(Coder.model)
 """);
 require(lm_seed(team).status == "ok", f"Could not seed {team}");
 spec_file = path_join(run_dir, "spec.txt");

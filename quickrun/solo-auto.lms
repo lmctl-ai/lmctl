@@ -1,5 +1,5 @@
 // description: Ask the Lead one prompt and save its reply as a named deliverable.
-// requires: properties-capable lmctl (PROPS; standalone lmscript)
+// autorun-role: Lead provider=claude model=claude-sonnet-5-5
 // Provider permission modes vary; this prompt is not a security boundary.
 if (len(ARGV) == 0 || trim(str(ARGV[0])) == "") {
   println("Usage: lmctl quickrun solo-auto \"your prompt\"");
@@ -11,7 +11,7 @@ mkdir(run_dir);
 team = path_join(run_dir, "team.lmctl");
 write_file_exclusive(team, f"""# Solo auto
 
-_MEMBER_ alias=Lead provider={json_stringify(PROPS.Provider1.provider)} model={json_stringify(PROPS.Provider1.model1)}
+_MEMBER_ alias=Lead provider=@role(Lead.provider) model=@role(Lead.model)
 """);
 require(lm_seed(team).status == "ok", f"Could not seed {team}");
 deliverable = path_join(run_dir, "answer.txt");
