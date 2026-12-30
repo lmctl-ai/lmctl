@@ -19,16 +19,6 @@ name: tools-publish
 # something stale. That is correct behaviour, not a bug.
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'tools/**'
-      - 'scripts/tools/**'
-      - 'static/js/lmctl-copy.js'        # published AS tools/lmctl-copy.js (static-site.py:69)
-      - 'scripts/deploy-tools.sh'
-      - 'package.json'                   # the npm scripts this workflow invokes
-      - 'build-inputs/lmvideo/**'        # staged book media inputs
-      - '.github/workflows/tools-publish.yml'
   workflow_dispatch:
 
 permissions:
