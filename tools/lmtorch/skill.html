@@ -30,7 +30,7 @@
 <h2>When to use it</h2>
 <p>Use lmtorch for deterministic CPU tensor workflows and small models. Choose another host when the task requires a GPU, a remote training service, or the Python package ecosystem; the executable contains no Python runtime.</p>
 <h2>Install</h2>
-<p>Install LMScript with npm install -g @lmctl-ai/lmctl and run lmctl init. A block declared with cli="lmtorch" and install="github:lmctl-ai/lmtorch@latest" downloads the newest release binary when lmtorch is not on PATH; pin a tag such as @v0.5.1 for reproducibility and digest verification.</p>
+<p>Install LMScript with npm install -g @lmctl-ai/lmctl. A block declared with cli="lmtorch" and install="github:lmctl-ai/lmtorch@latest" downloads the newest release binary when lmtorch is not on PATH; pin a tag such as @v0.5.1 for reproducibility and digest verification.</p>
 <p>lmtorch 0.5.1 embeds its host-specific schema (context torch and out, 7 types, enum DType). Standard functions come from the lmcode std catalog registered by the embedded VM and are not repeated in the host schema. lmtorch 0.5.1 vendors the lmcode_std_v3 catalog of the lmcode-cpp commit pinned in sdk.lock: 206 canonical signatures (83 functions and 123 methods on 16 standard types). The current lmcode_std_v3 catalog has 226 signatures, adding the REST and CLI interfaces; lmtorch picks those up when it syncs its SDK pin and releases.</p>
 <h2>Commands</h2>
 <p>Write an _lmcode_ block and execute it with run_lmcode, which compiles the block against the schema of the same binary, invokes the host with the v1 invocation manifest and decodes the terminal return frame.</p>

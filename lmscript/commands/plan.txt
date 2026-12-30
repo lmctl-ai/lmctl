@@ -1,8 +1,9 @@
 plan.txt -- teamfile shapes to read and adapt.
 
-This is a DOCUMENT, not a script. lmctl plan's whole purpose is to produce a
-teamfile -- so the useful artifact here is examples of the common shapes,
-not a program that builds a command line for you. Copy the block that
+This is a DOCUMENT, not a script. `lmctl team DIR --agent Lead:PROVIDER --yes`
+(lmctl 0.2.549 or newer) writes a teamfile for you -- so the useful artifact
+here is examples of the common shapes, not a program that builds a command
+line for you. Copy the block that
 matches your job into a `.lmctl` file, fill in `<your-provider>`, and run
 `lmctl lint` on it before `lmctl seed`.
 

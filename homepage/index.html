@@ -70,7 +70,7 @@ Lead · claude | Coder · codex | Review · claude</samp></pre>
         <div>
           <p class="level-number">Level 2 · You: in the loop</p>
           <h2>Agents talk to each other, you stop copy-pasting</h2>
-          <p>Put Claude, Codex and Qwen on one team. The Lead is your proxy: one <code>lmctl prompt</code> and members hand work to each other. <code>lmctl plan</code> creates the teamfile, <code>lmctl lint</code> validates it, and <code>lmctl seed</code> creates missing provider sessions.</p>
+          <p>Put Claude, Codex and Qwen on one team. The Lead is your proxy: one <code>lmctl prompt</code> and members hand work to each other. <code>lmctl team shop --agent Lead:claude --agent Reviewer:codex --yes</code> creates the teamfile (lmctl 0.2.549 or newer, <a href="/lmctl/docs/tutorials/install-first-run#install-lmctl">install or update</a>), <code>lmctl lint</code> validates it, and <code>lmctl seed</code> creates missing provider sessions.</p>
           <p><a href="/levels/level-2-orchestration.html">Watch level 2 in 10 s</a></p>
         </div>
       </article>

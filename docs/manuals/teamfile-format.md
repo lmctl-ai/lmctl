@@ -9,13 +9,16 @@ A teamfile is a plain text roster with one `_AGENT_` line per agent. Create a
 team, then send its first prompt:
 
 ```sh
-lmctl plan . --output team.lmctl --member Lead:claude:claude-haiku-5-5 --member Coder:codex:gpt-6-luna
-lmctl prompt team.lmctl Lead "hello"
+lmctl team shop --agent Lead:claude:claude-haiku-5-5 --agent Coder:codex:gpt-6-luna --yes
+lmctl prompt shop/shop.lmctl Lead "hello"
 ```
 
+`lmctl team` (lmctl 0.2.549 or newer; see
+[Install lmctl](../tutorials/install-first-run.md#install-lmctl)) writes the
+teamfile into the folder and names it after the folder: `shop/shop.lmctl`.
 The first prompt starts Lead and saves its session ID in the teamfile. Coder
 starts on its own first prompt or terminal. To start all missing sessions
-ahead of time, run `lmctl seed team.lmctl` after creating or editing the file.
+ahead of time, run `lmctl seed shop/shop.lmctl` after creating or editing the file.
 
 ## Edit: what's in the file
 
@@ -68,7 +71,7 @@ Append a line with a unique alias and omit `sessionid=`. For example:
 _AGENT_ provider=codex alias=QA model=gpt-6-luna
 ```
 
-Run `lmctl lint team.lmctl`, then `lmctl prompt team.lmctl QA "hello"`.
+Run `lmctl lint shop/shop.lmctl`, then `lmctl prompt shop/shop.lmctl QA "hello"`.
 Use `lmctl models PROVIDER` to look up model IDs for Claude, Codex, agy and
 Kimi. For agy, include the effort suffix. For OpenCode, use the full
 `provider/model` ID from `opencode models`, such as `opencode/big-pickle`.
@@ -100,7 +103,7 @@ _AGENT_ alias=Reviewer provider=claude
 ## Lint the teamfile
 
 ```
-lmctl lint ./team.lmctl
+lmctl lint shop/shop.lmctl
 ```
 
 `lint` checks the file's syntax and, where it can, validates provider/model
@@ -142,14 +145,14 @@ to a different provider. Check the member's `provider=` and `model=` together.
 To start just Lead, send a prompt or open its terminal:
 
 ```sh
-lmctl prompt team.lmctl Lead "hello"
-lmctl terminal team.lmctl:Lead
+lmctl prompt shop/shop.lmctl Lead "hello"
+lmctl terminal shop/shop.lmctl:Lead
 ```
 
 To prepare all members with missing sessions in advance:
 
 ```sh
-lmctl seed team.lmctl
+lmctl seed shop/shop.lmctl
 ```
 
 Seeding makes a real provider call for each member that needs a session and

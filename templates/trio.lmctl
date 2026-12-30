@@ -4,9 +4,9 @@
 # implements, and the Reviewer checks the Coder's work adversarially before
 # anything ships. A solid default for most real tasks.
 #
-# This file uses ${Provider1..3}/${Model1..3} placeholders instead of naming
+# This file uses Provider1..3 / Model1..3 placeholders instead of naming
 # a specific provider -- `lmctl quickrun` fills them in with YOUR configured
-# providers/models (recorded by `lmctl init`), so this exact file works
+# providers/models (the [Provider1..3] slots of ~/.lmctl/init.toml), so this exact file works
 # whether you have one provider or several. See
 # https://lmctl.com/lmctl/docs/manuals/teamfile-format for what a _MEMBER_
 # line means and how to customize this after it's seeded.
