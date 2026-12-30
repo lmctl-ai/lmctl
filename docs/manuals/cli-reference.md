@@ -38,16 +38,27 @@ services, and opt-in queue daemon loops for local service integrations. It runs
 in the foreground and blocks until stopped; background or supervise it yourself. See
 [Daemon and session inspection](./daemon-session.md).
 
-## DB teams
+## Create a team
+
+`lmctl team` needs lmctl 0.2.549 or newer; see
+[Install lmctl](../tutorials/install-first-run.md#install-lmctl) for how to get it.
 
 ```bash
-lmctl team create <name>
-lmctl team list
-lmctl team show <name>
-lmctl team add-member <team-name> --alias A --provider P [--model M] [--role R] [--sessiondir D]
-lmctl team seed <team-name> [--alias A]
-lmctl team refresh <team-name> --alias A
+lmctl team ./backend --agent Lead:codex --yes
+lmctl team add ./backend --agent Reviewer:claude
+lmctl prompt ./backend/backend.lmctl Lead "hello"
 ```
+
+`lmctl team FOLDER` writes the teamfile `FOLDER/FOLDER.lmctl`, named after the
+folder, with one `_AGENT_` line per `--agent NAME:PROVIDER[:MODEL]`. Without a
+model the provider chooses one; `--yes` also accepts a model that is not in the
+provider's list. `lmctl team add` adds an agent to an existing team. Without
+`--agent`, both ask their questions in the terminal. `--dry-run` shows the
+change and writes nothing.
+
+Saving starts no agent: the first `lmctl prompt` to an agent starts it. A
+provider that is installed but not signed in is refused with exit code 1 and
+nothing is written; sign in to that provider and run the same command again.
 
 ## Teamfiles, clone, lint, seed
 
@@ -67,11 +78,13 @@ them up. See [Cross-team calls](./teams-connect.md).
 and configured models. `lmctl seed <teamfile.lmctl>` fills missing or
 placeholder session ids by calling the configured native providers.
 
-Generate a starter team document for a directory:
+Create a team for a directory:
 
 ```bash
-lmctl plan ./backend --provider codex
+lmctl team ./backend --agent Lead:codex --yes
 ```
+
+This writes `./backend/backend.lmctl`. See [Create a team](#create-a-team).
 
 ## Direct member chat
 

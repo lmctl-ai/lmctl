@@ -6,9 +6,9 @@
 # through often gets caught by another. Use this when the cost of a miss is
 # high enough to be worth three separate opinions instead of one.
 #
-# This file uses ${Provider1..3}/${Model1..3} placeholders instead of naming
+# This file uses Provider1..3 / Model1..3 placeholders instead of naming
 # a specific provider -- `lmctl quickrun` fills them in with YOUR configured
-# providers/models (recorded by `lmctl init`), so this exact file works
+# providers/models (the [Provider1..3] slots of ~/.lmctl/init.toml), so this exact file works
 # whether you have one provider or several -- with only one provider
 # configured, all three reviewers resolve to it, and you're back to a single
 # opinion; the value of this pattern grows with how many providers you have.

@@ -22,11 +22,26 @@ its own CLI and config directory; lmctl just drives them.
 ## Install lmctl
 
 ```bash
-npm install -g @lmctl-ai/lmctl
+npm install -g https://github.com/lmctl-ai/lmctl/releases/download/v0.2.551/lmctl-0.2.551.tgz
 lmctl --version
 ```
 
-After `npm install -g`, the `lmctl` command is on your `PATH`.
+After `npm install -g`, the `lmctl` command is on your `PATH`. This installs
+lmctl 0.2.551; `lmctl team` needs 0.2.549 or newer. The npm registry still
+has an older version, so `npm install -g @lmctl-ai/lmctl` does not give you
+`lmctl team` yet.
+
+### Update lmctl
+
+```bash
+lmctl upgrade lmctl
+```
+
+From 0.2.548 on, lmctl updates itself from its
+[GitHub releases](https://github.com/lmctl-ai/lmctl/releases/latest). While the
+lmctl daemon runs, it also does this by itself every six hours. With 0.2.546 or
+older, run the install line above once; after that `lmctl upgrade lmctl` keeps
+it current.
 
 ## Install & authenticate a provider
 
