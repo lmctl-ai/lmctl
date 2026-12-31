@@ -39,6 +39,7 @@ jobs:
           npm run check:tools
           npm run check:homepage
           python3 scripts/tools/test-live.py
+          python3 scripts/tools/test-install-area.py
           npm run check:skills
           npm run check:memory
           npm run check:tools:selftest

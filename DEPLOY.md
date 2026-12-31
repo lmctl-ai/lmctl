@@ -290,3 +290,41 @@ that exist again. Exit 0 means none of these. `--flags` adds, for reading, the o
 of each help that the page does not name. Other pages can be given as arguments; the
 check is not part of a workflow, because CI has no pinned lmctl release.
 
+## Install rules (/install/)
+
+lmctl reads `https://lmctl.com/install/v0/latest.json` and the `rules-N.dslb` it names, to
+learn what to install. The files are made in the lmctl source repository (its
+`install-rules/README.md`) and copied here into `install/v0/`: `latest.json` and every
+`rules-N.dslb`, nothing else. Keep the earlier numbers in the folder.
+
+```sh
+python3 scripts/tools/test-install-area.py     # simulated bucket; no AWS, no network
+DRY_RUN=1 bash scripts/deploy-install.sh       # reads S3 and the live site, writes nothing
+bash scripts/deploy-install.sh
+```
+
+`install` is an area of `scripts/tools/static-site.py`, but it is published only by this
+script: a `deploy-static` dispatch, a push and a plain `verify-live.sh` leave it out.
+These rules decide what every computer installs, so they go out by a deliberate step,
+after someone other than the author has read the change. What the area does:
+
+- Only `install/vN/latest.json` and `install/vN/rules-N.dslb` are accepted; any other
+  file in `install/` stops the run before anything is read from AWS (a `README.md`
+  directly in `install/` is skipped).
+- `latest.json` must fit the rules file beside it: form, number, file name, size, sha256.
+- `latest.json` and the area's `install/deploy-manifest.json` are served with
+  `no-cache, max-age=0, must-revalidate`; a numbered file with
+  `public, max-age=31536000, immutable` and `application/octet-stream`.
+- A numbered file is never overwritten: other bytes under a published name stop the run,
+  and a new one is written with `If-None-Match: *`, so S3 refuses it when an object is
+  already there. Changed rules need a new number.
+- Nothing is deleted. A numbered file that is no longer in the folder stays published.
+- The numbered files are uploaded first, `latest.json` after them, the manifest last.
+- It lists and writes keys under `install/` only, and invalidates only `/install/` paths.
+
+To check the live files afterwards: `bash scripts/tools/verify-live.sh install`.
+The role needs to list the bucket with the prefix `install/` and to get and put objects
+under `install/*`, plus the invalidation it already uses. Whether the publishing role's
+policy covers that prefix is not recorded in this repository; ask the administrator
+before the first publication, and do not change the policy as part of a deploy.
+

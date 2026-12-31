@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -17,19 +18,27 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[2]
 NO_CACHE = 'no-cache, max-age=0, must-revalidate'
 DAY = 'public, max-age=86400'
+IMMUTABLE = 'public, max-age=31536000, immutable'
 TYPES = {'.js': 'text/javascript; charset=utf-8', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
          '.json': 'application/json; charset=utf-8', '.gltf': 'model/gltf+json; charset=utf-8', '.bin': 'application/octet-stream', '.wasm': 'application/wasm',
          '.png': 'image/png', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8',
          '.lms': 'text/plain; charset=utf-8',
          '.lmctl': 'text/plain; charset=utf-8',
          '.md': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8',
-         '.mp4': 'video/mp4', '.webm': 'video/webm', '.ico': 'image/x-icon'}
+         '.mp4': 'video/mp4', '.webm': 'video/webm', '.ico': 'image/x-icon',
+         '.dslb': 'application/octet-stream'}
 MANIFESTS = {'tools': 'tools/deploy-manifest.json', 'skills': 'skills/deploy-manifest.json',
              'homepage': 'assets/deploy-manifest.json',
              'lmscript': 'lmscript/site-deploy-manifest.json',
              'helloexample': 'helloexample/deploy-manifest.json',
-             'autorun': 'autorun/deploy-manifest.json'}
-AREAS = tuple(MANIFESTS)
+             'autorun': 'autorun/deploy-manifest.json',
+             'install': 'install/deploy-manifest.json'}
+# The install rules decide what lmctl installs on every computer. They are published
+# only when named (scripts/deploy-install.sh), never with "all areas" or a changed path.
+EXPLICIT_ONLY = ('install',)
+AREAS = tuple(a for a in MANIFESTS if a not in EXPLICIT_ONLY)
+INSTALL_LATEST = re.compile(r'install/v[0-9]+/latest\.json')
+INSTALL_NUMBERED = re.compile(r'install/v[0-9]+/rules-[1-9][0-9]*\.dslb')
 
 
 def changed_areas(paths):
@@ -38,8 +47,8 @@ def changed_areas(paths):
         if path == 'static/js/lmctl-copy.js':
             areas.add('tools')
         if path.startswith(('scripts/', '.github/workflows/deploy-static.yml')):
-            areas.update(MANIFESTS)
-        for area in MANIFESTS:
+            areas.update(AREAS)
+        for area in AREAS:
             if path.startswith(area + '/') or (area == 'skills' and path.startswith('skills-moved/')):
                 areas.add(area)
         if path.startswith('lmscript-site/') or path == 'scripts/deploy-lmscript.sh':
@@ -55,7 +64,55 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def install_inventory(root):
+    """install/vN/latest.json and the rules-N.dslb files beside it; any other file is refused."""
+    source = root / 'install'
+    if not source.is_dir():
+        raise ValueError('nothing to publish: there is no install/ folder')
+    result = {}
+    forms = {}
+    for path in sorted(source.rglob('*')):
+        rel = path.relative_to(source)
+        if path.is_symlink():
+            raise ValueError(f'refusing symlink: {path}')
+        if path.is_dir() or rel.as_posix() == 'README.md':
+            continue
+        key = 'install/' + rel.as_posix()
+        if INSTALL_LATEST.fullmatch(key):
+            cache_control = NO_CACHE
+        elif INSTALL_NUMBERED.fullmatch(key):
+            cache_control = IMMUTABLE
+        else:
+            raise ValueError(f'unexpected publication file: {path} (install takes only vN/latest.json and vN/rules-N.dslb)')
+        data = path.read_bytes()
+        result[key] = dict(data=data, sha256=digest(data), content_type=TYPES[path.suffix], cache_control=cache_control)
+        forms.setdefault(rel.parts[0], set()).add(rel.name)
+    if not forms:
+        raise ValueError('nothing to publish: install/ holds no rules')
+    # latest.json must name a file that is there, with its size and checksum: lmctl reads it first.
+    for form, names in sorted(forms.items()):
+        if 'latest.json' not in names:
+            raise ValueError(f'install/{form}/latest.json is missing')
+        try:
+            latest = json.loads(result[f'install/{form}/latest.json']['data'])
+            named = result.get(f"install/{form}/{latest['file']}")
+            ok = (latest['form'] == form and latest['file'] == f"rules-{latest['number']}.dslb" and named is not None
+                  and latest['sha256'] == named['sha256'] and latest['size'] == len(named['data'])
+                  and latest['number'] not in latest.get('withdrawn', []))
+        except (ValueError, TypeError, KeyError):
+            ok = False
+        if not ok:
+            raise ValueError(f'install/{form}/latest.json does not fit the rules file beside it (form, number, file, sha256, size, withdrawn)')
+    return result
+
+
 def inventory(area, root=ROOT):
+    if area == 'install':
+        result = install_inventory(root)
+        records = {key: {k: v for k, v in obj.items() if k != 'data'} for key, obj in result.items()}
+        data = (json.dumps(records, sort_keys=True, indent=2) + '\n').encode()
+        result[MANIFESTS[area]] = dict(data=data, sha256=digest(data), content_type='application/json; charset=utf-8', cache_control=NO_CACHE)
+        return result
     result = {}
     def add(key, path, cache_control=None):
         if path.is_symlink():
@@ -142,7 +199,7 @@ def deploy(area):
         raise ValueError('invalid bucket/distribution')
     expected = inventory(area)
     # List first: a missing key is distinct from a denied HeadObject request.
-    prefix = 'assets/' if area == 'homepage' else area
+    prefix = 'assets/' if area == 'homepage' else 'install/' if area == 'install' else area
     listed = aws('s3api', 'list-objects-v2', '--bucket', bucket, '--prefix', prefix)
     present = {v['Key'] for v in listed.get('Contents', [])}
     if area == 'homepage':
@@ -154,6 +211,9 @@ def deploy(area):
             return key
         head = aws('s3api', 'head-object', '--bucket', bucket, '--key', key)
         md5 = hashlib.md5(obj['data'], usedforsecurity=False).hexdigest()
+        # A numbered rules file is cached for a year by every reader: other bytes need a new number.
+        if INSTALL_NUMBERED.fullmatch(key) and head.get('ETag', '').strip('"') != md5:
+            raise ValueError(f'refusing to overwrite the published {key}: a numbered file never changes; give the rules a new number')
         if head.get('ETag', '').strip('"') != md5 or head.get('ContentType') != obj['content_type'] or head.get('CacheControl') != obj['cache_control']:
             return key
         return None
@@ -167,6 +227,11 @@ def deploy(area):
             aws('s3api', 'get-object', '--bucket', bucket, '--key', MANIFESTS[area], str(old))
             previous = json.loads(old.read_text())
         deletions = sorted(set(previous) - set(expected))
+        if area == 'install':
+            # Published rules stay: a reader may still hold a latest.json that names them.
+            for key in deletions:
+                print(f'{area}: kept, not in the repository any more: {key}', flush=True)
+            deletions = []
         if area == 'tools':
             deletions = [key for key in deletions if not key.startswith('tools/lmvideo/media/')]
         # Reject a corrupt or manually edited inventory that escapes its area.
@@ -180,9 +245,12 @@ def deploy(area):
             obj = expected[key]
             body = Path(tmp) / 'body'
             body.write_bytes(obj['data'])
+            # A new numbered rules file is written only where no object is: S3 refuses the write otherwise.
+            once = ['--if-none-match', '*'] if INSTALL_NUMBERED.fullmatch(key) and key not in present else []
             aws('s3api', 'put-object', '--bucket', bucket, '--key', key, '--body', str(body),
-                '--content-type', obj['content_type'], '--cache-control', obj['cache_control'])
-        for key in changes:
+                '--content-type', obj['content_type'], '--cache-control', obj['cache_control'], *once)
+        # latest.json after the file it names, so it never points at a file that is not there yet.
+        for key in sorted(changes, key=lambda k: (bool(INSTALL_LATEST.fullmatch(k)), k)):
             if key != MANIFESTS[area]:
                 upload(key)
         for key in deletions:
@@ -436,7 +504,7 @@ def main():
         areas = changed_areas(paths)
         print(' '.join(sorted(areas)))
         return 0
-    areas = args.areas or list(MANIFESTS)
+    areas = args.areas or list(AREAS)
     if any(a not in MANIFESTS for a in areas):
         parser.error('unknown static area: ' + ', '.join(sorted(set(areas) - set(MANIFESTS))))
     if args.mode == 'verify':
