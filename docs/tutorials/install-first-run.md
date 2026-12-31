@@ -49,8 +49,8 @@ lmctl daemon runs, it also does this by itself every six hours. With 0.2.546 or
 older, run the install line above once; after that `lmctl upgrade lmctl` keeps
 it current.
 
-On native Windows with a version older than 0.2.553, install the latest release file again, as described under
-[Install lmctl](#install-lmctl).
+On native Windows with a version older than 0.2.553, install the latest
+release file again, as described under [Install lmctl](#install-lmctl).
 
 ## Install & authenticate a provider
 

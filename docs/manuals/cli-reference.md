@@ -345,7 +345,7 @@ lmctl team.lmctl:Lead "do this"  send the prompt
 ## Removed commands
 
 Older pages and scripts may still name these. lmctl 0.2.552 does not have them
-any more; only `lmctl chat` still runs.
+any more, except where the table says so.
 
 | Removed | Use instead |
 |---|---|
