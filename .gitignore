@@ -17,3 +17,6 @@ demo/teavm/target/
 .mcp.json
 .DS_Store
 .rollback/
+
+# scripts/deploy-team-pages.sh build tree
+.team-pages-work/

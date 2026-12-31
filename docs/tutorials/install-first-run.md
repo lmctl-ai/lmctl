@@ -22,14 +22,20 @@ its own CLI and config directory; lmctl just drives them.
 ## Install lmctl
 
 ```bash
-npm install -g https://github.com/lmctl-ai/lmctl/releases/download/v0.2.551/lmctl-0.2.551.tgz
+npm install -g "https://github.com/lmctl-ai/lmctl/releases/latest/download/$(curl -fsSL https://github.com/lmctl-ai/lmctl/releases/latest/download/latest.json | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).file')"
 lmctl --version
 ```
 
-After `npm install -g`, the `lmctl` command is on your `PATH`. This installs
-lmctl 0.2.551; `lmctl team` needs 0.2.549 or newer. The npm registry still
-has an older version, so `npm install -g @lmctl-ai/lmctl` does not give you
-`lmctl team` yet.
+This installs the latest release: the line reads the name of the current
+release file from `latest.json` and gives its address to npm. After it, the
+`lmctl` command is on your `PATH`.
+
+In Windows PowerShell, or without `curl`, open the
+[latest release](https://github.com/lmctl-ai/lmctl/releases/latest), copy the
+address of its `lmctl-VERSION.tgz` file and run `npm install -g ADDRESS`.
+
+Do not use `npm install -g @lmctl-ai/lmctl` for now: the npm registry still has
+0.2.546, which has no `lmctl team` (that needs 0.2.549 or newer).
 
 ### Update lmctl
 
@@ -58,14 +64,13 @@ sessions, it doesn't manage their credentials. Common players:
 | Qwen | `qwen` | run `qwen` and authenticate |
 | Kimi | `kimi` | run `kimi` and authenticate |
 | Antigravity | `agy` | run `agy` and sign in |
-| Gemini | `gemini` | **API/enterprise Google accounts only** — personal-subscription users should use **`agy`** instead |
 
 > You don't need all of them — one is enough to start. The OpenCode provider
 > alone reaches almost any model (local Ollama or remote), so it's a good
 > single-provider start. See [Players & model diversity](../why/players-and-diversity.md).
 
 You don't run a setup command — lmctl detects a missing provider or credential
-at the moment it needs one (during `seed` or `chat`) and tells you exactly what
+at the moment it needs one (at an agent's first prompt) and tells you exactly what
 to fix.
 
 ## Look around
@@ -76,7 +81,7 @@ Confirm the install and see what lmctl can resolve on this machine:
 lmctl status
 ```
 
-Before you seed a team member, this may show `scope: workspace` and
+Before you seed a team member, this may show `scope: db` and
 `identity: none`, then list registered teams and recent activity. Inside a
 seeded member session, `status` switches to the team/SELF view: identity
 (`<teamfile>:<alias>`), teamfile path, member busy/idle state, recent
@@ -92,22 +97,17 @@ its sessions:
 lmctl ls                      # list native provider sessions in scope
 lmctl ls --runs               # list recent managed executions instead
 lmctl tail <session-id> --provider codex     # print a session's messages
-lmctl health <session-id> --provider codex   # session state + token usage
 ```
 
-`lmctl ls` is your "what's here?", `lmctl tail` is your "read it", and
-`lmctl health` is your "how big / what state". These work across every provider —
-one set of commands, whatever CLI produced the session.
+`lmctl ls` is your "what's here?" and `lmctl tail` is your "read it". These work
+across every provider, whatever CLI produced the session.
 
-When you later seed a teamfile with per-member `model=` values, verify the
-routing before assigning work:
+When you later write a teamfile with per-member `model=` values, check it before
+assigning work:
 
 ```bash
-lmctl health ./team.lmctl
+lmctl lint ./team.lmctl
 ```
-
-The `MODEL` column should match the teamfile. Use `@lmctl-ai/lmctl` 0.1.151 or
-newer for model-routed teams; this page was checked against 0.1.218.
 
 ## Where lmctl keeps state
 
