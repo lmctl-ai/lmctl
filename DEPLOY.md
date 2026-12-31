@@ -245,7 +245,10 @@ like the live page and stops if not. `--publish` saves each replaced object and 
 the live bytes. It never deletes and never invalidates CloudFront, so a role that may only
 write the bucket is enough: the pages it replaces are served with `no-cache, max-age=0,
 must-revalidate`, which the script checks on the live objects first. It refuses to publish
-a page that is cached for longer.
+a page that is cached for longer, and it publishes only what is on `origin/main`: run it from
+an up-to-date `main`. `restore.sh` puts the old bytes and headers back. If a run stops in the
+middle, the message says what was written; after a second run keep the first `restore.sh`,
+only that one holds the old pages.
 
 Before deploying, use the candidate or current CLI to run the bundled sample
 regressions with mock providers (no AI calls):

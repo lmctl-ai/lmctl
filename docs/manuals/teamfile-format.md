@@ -114,7 +114,7 @@ Output looks like this:
 
 ```
 notice: checking teamfile and models ...
-warning: [Lead] model "not-a-real-model-xyz" is unknown to the lmprice catalog for provider "claude" (214 known) -- not necessarily wrong: may be a model too new for lmprice to have published yet, or a typo. A matching lmprice catalog/alias entry would resolve this; lint cannot otherwise confirm whether claude accepts it.
+warning: [Lead] model="not-a-real-model-xyz" cannot be verified for Claude Code from lmprice's model-list capture dated 2026-12-04. Claude Code has no live model-list command available to lint.
 notice: 0 errors, 1 warning
 ok
 ```
@@ -137,8 +137,9 @@ An error like this means fix the file before doing anything else with it —
 a typo'd `provider=`, a duplicate `alias=`, a line lint couldn't parse at
 all. Fix what it names and run `lint` again.
 
-Lint also reports an error when it recognizes a model but finds that it belongs
-to a different provider. Check the member's `provider=` and `model=` together.
+For a provider without a live model list, such as Claude, lint also reports an
+error when the model is known but belongs to a different provider. With a live
+list, such as Codex, a model that is not in it gives a warning. Check the member's `provider=` and `model=` together.
 
 ## Start a member on demand or seed the team
 

@@ -56,11 +56,28 @@ if [[ -n "$(git status --porcelain -- "${DOC_SOURCES[@]}" "${TEXT_FILES[@]}" "${
   exit 1
 fi
 head_sha="$(git rev-parse HEAD)"
+if [[ "$mode" == --publish ]]; then
+  # Only what is on main goes live: not a branch, not a checkout from before a later change.
+  git fetch --quiet origin main || { echo "Cannot fetch origin/main; nothing was changed." >&2; exit 1; }
+  git diff --quiet FETCH_HEAD "$head_sha" -- scripts/deploy-team-pages.sh "${DOC_SOURCES[@]}" "${TEXT_FILES[@]}" "${INDEX_DIRS[@]/%//index.html}" \
+    && [[ -z "$(git status --porcelain -- scripts/deploy-team-pages.sh)" ]] || {
+    echo "The listed sources or this script differ from origin/main; publish from an up-to-date main. Nothing was changed." >&2; exit 1; }
+fi
 # The build tree lives inside this checkout so that it finds node_modules by the ordinary parent
 # lookup; a symlinked node_modules gives the build two copies of its packages and it fails.
 mkdir -p "$ROOT/.team-pages-work"
 work="$(mktemp -d "$ROOT/.team-pages-work/run.XXXXXX")"
+stage='' # what a stopped run left behind
+restore=''
 cleanup() {
+  local status=$?
+  if [[ $status -ne 0 ]]; then
+    case "$stage" in
+      saving) echo "Stopped while saving the old objects. Nothing was changed on the site." >&2 ;;
+      assets) echo "Stopped while adding asset files. No page was changed; the added files are unused. Run --publish again." >&2 ;;
+      pages) echo "Stopped while writing the pages: some are new, the others old (all assets are there). Go back: bash $restore  Or run --publish again; that run saves the present mix, so keep this restore.sh for the old pages." >&2 ;;
+    esac
+  fi
   git -C "$ROOT" worktree remove --force "$work/tree" > /dev/null 2>&1 || true
   rm -rf "$work"; rmdir "$ROOT/.team-pages-work" 2> /dev/null || true
 }
@@ -155,7 +172,11 @@ new_assets="$work/new-assets.txt"; : > "$new_assets"
 while IFS= read -r asset; do
   rel="${asset#"$build"/}"
   code="$(curl -sS -o /dev/null -I -w '%{http_code}' "$SITE_ORIGIN/lmctl/$rel")"
-  [[ "$code" == 200 ]] || echo "$rel" >> "$new_assets"
+  case "$code" in
+    200) ;;
+    403|404) echo "$rel" >> "$new_assets" ;;
+    *) echo "Cannot tell whether /lmctl/$rel is live (HTTP $code). Nothing was changed." >&2; exit 1 ;;
+  esac
 done < <(find "$build/assets" -type f | sort)
 
 # --- Show what would change. ---
@@ -226,6 +247,7 @@ if [[ $cached_longer -ne 0 ]]; then
 fi
 
 # --- Publish. ---
+head_field() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get(sys.argv[2]) or "")' "$1" "$2"; }
 backup="${BACKUP_DIR:-$HOME/lmctl-site-backups}/team-pages-$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$backup/objects"
 restore="$backup/restore.sh"
@@ -235,40 +257,56 @@ restore="$backup/restore.sh"
   echo 'set -euo pipefail'
   echo 'here="$(cd "$(dirname "$0")" && pwd)"'
 } > "$restore"
+stage=saving
 n=0
 while IFS=$'\t' read -r key file ctype cache path; do
   n=$((n + 1))
   saved="$backup/objects/$n"
-  if aws s3api head-object --bucket "$S3_BUCKET" --key "$key" > "$saved.head.json" 2> /dev/null; then
+  if aws s3api head-object --bucket "$S3_BUCKET" --key "$key" --output json > "$saved.head.json" 2> "$saved.head.err"; then
     aws s3api get-object --bucket "$S3_BUCKET" --key "$key" "$saved" > /dev/null
-    printf 'aws s3api put-object --bucket %q --key %q --body "$here/objects/%s" --content-type %q --cache-control %q > /dev/null\n' \
-      "$S3_BUCKET" "$key" "$n" "$ctype" "$cache" >> "$restore"
-  else
+    # Put back with the headers it had, not with the ones written now.
+    old_type="$(head_field "$saved.head.json" ContentType)"; old_cache="$(head_field "$saved.head.json" CacheControl)"
+    printf 'aws s3api put-object --bucket %q --key %q --body "$here/objects/%s"' "$S3_BUCKET" "$key" "$n" >> "$restore"
+    if [[ -n "$old_type" ]]; then printf ' --content-type %q' "$old_type" >> "$restore"; fi
+    if [[ -n "$old_cache" ]]; then printf ' --cache-control %q' "$old_cache" >> "$restore"; fi
+    printf ' > /dev/null\n' >> "$restore"
+  elif grep -q '(404)' "$saved.head.err"; then
     rm -f "$saved.head.json"
     printf 'aws s3api delete-object --bucket %q --key %q > /dev/null  # did not exist before\n' "$S3_BUCKET" "$key" >> "$restore"
+  else
+    # No access or no connection is not "does not exist": restore.sh would delete a live object.
+    cat "$saved.head.err" >&2
+    echo "Cannot read $key in the bucket." >&2
+    exit 1
   fi
+  rm -f "$saved.head.err"
   printf '%s\t%s\n' "$n" "$key" >> "$backup/index.tsv"
 done < "$objects"
 echo 'echo "Restored. The pages revalidate on each request; no invalidation is needed."' >> "$restore"
 echo "Saved the old objects and a restore script in $backup"
 
+stage=assets
 # Assets first, so that no page ever names a file that is not there.
 while IFS= read -r rel; do
   aws s3 cp "$build/$rel" "s3://$S3_BUCKET/lmctl/$rel" --cache-control "$IMMUTABLE" --only-show-errors
 done < "$new_assets"
+stage=pages
 while IFS=$'\t' read -r key file ctype cache path; do
   aws s3api put-object --bucket "$S3_BUCKET" --key "$key" --body "$file" \
     --content-type "$ctype" --cache-control "$cache" > /dev/null
   echo "wrote    $key"
 done < "$objects"
+stage=''
 
 # --- Compare the live bytes with what was uploaded. ---
 # A new asset address may answer "not found" for a short while: CloudFront keeps an error answer
-# for some seconds, and the dry run asked for these addresses. Try for up to two minutes.
+# for some seconds, and the dry run asked for these addresses. Try for up to two
+# minutes, but only once after a mismatch: two minutes for each of some 70 addresses take hours.
 live_is() { # URL FILE
   local try
   for try in 1 2 3 4 5 6 7 8 9 10 11 12; do
     if curl -fsS "$1" 2> /dev/null | cmp -s - "$2"; then return 0; fi
+    [[ $failed -eq 0 && $try -lt 12 ]] || return 1
     sleep 10
   done
   return 1
