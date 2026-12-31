@@ -43,14 +43,13 @@ Do not use `npm install -g @lmctl-ai/lmctl` for now: the npm registry still has
 lmctl upgrade lmctl
 ```
 
-From 0.2.548 on, lmctl updates itself from its
+From 0.2.548 on (native Windows: from 0.2.553 on), lmctl updates itself from its
 [GitHub releases](https://github.com/lmctl-ai/lmctl/releases/latest). While the
 lmctl daemon runs, it also does this by itself every six hours. With 0.2.546 or
 older, run the install line above once; after that `lmctl upgrade lmctl` keeps
 it current.
 
-On native Windows, lmctl updates itself from 0.2.553 on. With an older version,
-install the latest release file again, as described under
+On native Windows with a version older than 0.2.553, install the latest release file again, as described under
 [Install lmctl](#install-lmctl).
 
 ## Install & authenticate a provider

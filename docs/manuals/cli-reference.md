@@ -85,8 +85,8 @@ Only run scripts you trust.
 
 `lmctl hello [name]` lists or runs a hosted hello example for one provider.
 
-`lmctl quickrun` is deprecated: it is the old name of the sample catalog and
-prints the help of `autorun`.
+`lmctl quickrun` is deprecated: it still runs a template from the old sample
+catalog. Use `lmctl autorun`.
 
 ## Prompts
 
@@ -261,7 +261,9 @@ can be installed and `status` what lmctl installed.
 `lmctl upgrade` upgrades lmctl itself when no component is named, `all` every
 installed component that is outdated, or the named ones (`lmctl upgrade
 claude`). `--check` compares the installed version with the latest and installs
-nothing; `--version V` installs an exact version.
+nothing; `--version V` installs an exact version. On native Windows, lmctl
+upgrades itself from 0.2.553 on; see
+[Update lmctl](../tutorials/install-first-run.md#update-lmctl).
 
 Both work on another machine with `--remote SITE`, through lmctl.ai.
 
@@ -342,7 +344,8 @@ lmctl team.lmctl:Lead "do this"  send the prompt
 
 ## Removed commands
 
-Older pages and scripts may still name these. lmctl 0.2.552 does not have them.
+Older pages and scripts may still name these. lmctl 0.2.552 does not have them
+any more; only `lmctl chat` still runs.
 
 | Removed | Use instead |
 |---|---|
@@ -359,5 +362,5 @@ Older pages and scripts may still name these. lmctl 0.2.552 does not have them.
 ## Keeping this page current
 
 `scripts/check-cli-reference.mjs` in the website repository compares this page
-with the installed lmctl and lists what is missing on either side, and whether a command of the list above
-exists again. It is run at every lmctl release.
+with the installed lmctl and lists what is missing on either side, and whether a
+command of the list above exists again. It is run at every lmctl release.
