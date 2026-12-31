@@ -7,7 +7,12 @@
 #
 # Why not scripts/deploy.sh: that publishes the whole of main and syncs /lmctl/ with --delete.
 # This script never deletes, uploads a fixed list of objects (below), saves every object it
-# replaces first, invalidates only the paths it wrote and compares the live bytes at the end.
+# replaces first and compares the live bytes at the end.
+#
+# It does not invalidate CloudFront, so it runs with a role that may only write the bucket. That
+# is sound because every page it replaces is served with "no-cache, max-age=0, must-revalidate":
+# CloudFront asks S3 on each request. The script checks that header on the live object before
+# it writes anything and stops if a page is cached for longer; uploads carry the same header.
 #
 # The manual pages are Docusaurus pages. They are built from the revision whose docs are live
 # (DOCS_BASE_REV below) with only the listed sources taken from this checkout, so no other
@@ -19,7 +24,6 @@
 set -euo pipefail
 
 S3_BUCKET="${S3_BUCKET:-lmctl-website-prod}"
-CF_DISTRIBUTION_ID="${CF_DISTRIBUTION_ID:-E1GKUWTM93U7IV}"
 SITE_ORIGIN="${SITE_ORIGIN:-https://lmctl.com}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 NO_CACHE='no-cache, max-age=0, must-revalidate'
@@ -156,6 +160,19 @@ done < <(find "$build/assets" -type f | sort)
 
 # --- Show what would change. ---
 changed=0
+cached_longer=0
+# Seconds a live object may be served without asking S3 again; 0 when it revalidates.
+live_max_age() {
+  curl -sS -I "$1" | tr -d '\r' | python3 -I -c '
+import re, sys
+value = ""
+for line in sys.stdin:
+    if line.lower().startswith("cache-control:"): value = line.split(":", 1)[1].strip().lower()
+if "no-cache" in value or "no-store" in value: print(0)
+else:
+    found = re.search(r"s-maxage=(\d+)", value) or re.search(r"max-age=(\d+)", value)
+    print(found.group(1) if found else "unknown")'
+}
 echo
 echo "== Objects (no other key is written, nothing is deleted) =="
 while IFS=$'\t' read -r key file ctype cache path; do
@@ -166,6 +183,11 @@ while IFS=$'\t' read -r key file ctype cache path; do
   if cmp -s "$live" "$file"; then echo "same     $key"; continue; fi
   changed=$((changed + 1))
   echo "REPLACE  $key"
+  age="$(live_max_age "$SITE_ORIGIN$path")"
+  if [[ "$age" != 0 ]]; then
+    cached_longer=1
+    echo "    CACHED: the live page does not revalidate (max-age $age s); the old page stays visible that long after the upload."
+  fi
   if [[ "$ctype" == text/html* ]]; then
     html_text "$live" > "$live.txt"; html_text "$file" > "$live.new.txt"
     diff -u --label "live $path" --label "new $path" "$live.txt" "$live.new.txt" | sed 's/^/    /' || true
@@ -189,9 +211,18 @@ for source in "${DOC_SOURCES[@]}"; do
 done
 echo "(The template and command pages have no recorded live revision: their diff above is complete.)"
 echo
+if [[ $cached_longer -eq 0 ]]; then
+  echo "Cache: every page to be replaced revalidates on each request (no-cache); no invalidation is needed."
+else
+  echo "Cache: at least one page above is cached for longer and this script does not invalidate." >&2
+fi
 if [[ "$mode" == --dry-run ]]; then
   echo "Dry run: $changed object(s) would be written, $(wc -l < "$new_assets") asset file(s) added. Nothing was changed."
   exit 0
+fi
+if [[ $cached_longer -ne 0 ]]; then
+  echo "Not publishing: have the pages marked CACHED invalidated by someone who may, or wait out their max-age. Nothing was changed." >&2
+  exit 1
 fi
 
 # --- Publish. ---
@@ -204,7 +235,6 @@ restore="$backup/restore.sh"
   echo 'set -euo pipefail'
   echo 'here="$(cd "$(dirname "$0")" && pwd)"'
 } > "$restore"
-paths=()
 n=0
 while IFS=$'\t' read -r key file ctype cache path; do
   n=$((n + 1))
@@ -218,11 +248,8 @@ while IFS=$'\t' read -r key file ctype cache path; do
     printf 'aws s3api delete-object --bucket %q --key %q > /dev/null  # did not exist before\n' "$S3_BUCKET" "$key" >> "$restore"
   fi
   printf '%s\t%s\n' "$n" "$key" >> "$backup/index.tsv"
-  paths+=("$path")
 done < "$objects"
-printf 'aws cloudfront create-invalidation --distribution-id %q --paths' "$CF_DISTRIBUTION_ID" >> "$restore"
-printf ' %q' "${paths[@]}" "${DOC_PAGES[@]/#//lmctl/}" >> "$restore"
-printf ' > /dev/null\n' >> "$restore"
+echo 'echo "Restored. The pages revalidate on each request; no invalidation is needed."' >> "$restore"
 echo "Saved the old objects and a restore script in $backup"
 
 # Assets first, so that no page ever names a file that is not there.
@@ -234,21 +261,27 @@ while IFS=$'\t' read -r key file ctype cache path; do
     --content-type "$ctype" --cache-control "$cache" > /dev/null
   echo "wrote    $key"
 done < "$objects"
-# The manual pages are read without .html; invalidate both forms.
-invalidation="$(aws cloudfront create-invalidation --distribution-id "$CF_DISTRIBUTION_ID" \
-  --paths "${paths[@]}" "${DOC_PAGES[@]/#//lmctl/}" --query 'Invalidation.Id' --output text)"
-aws cloudfront wait invalidation-completed --distribution-id "$CF_DISTRIBUTION_ID" --id "$invalidation"
 
 # --- Compare the live bytes with what was uploaded. ---
+# A new asset address may answer "not found" for a short while: CloudFront keeps an error answer
+# for some seconds, and the dry run asked for these addresses. Try for up to two minutes.
+live_is() { # URL FILE
+  local try
+  for try in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    if curl -fsS "$1" 2> /dev/null | cmp -s - "$2"; then return 0; fi
+    sleep 10
+  done
+  return 1
+}
 failed=0
 while IFS=$'\t' read -r key file ctype cache path; do
-  if curl -fsS "$SITE_ORIGIN$path" | cmp -s - "$file"; then echo "live ok  $path"; else echo "MISMATCH $path" >&2; failed=1; fi
+  if live_is "$SITE_ORIGIN$path" "$file"; then echo "live ok  $path"; else echo "MISMATCH $path" >&2; failed=1; fi
 done < "$objects"
 for page in "${DOC_PAGES[@]}"; do
-  if curl -fsS "$SITE_ORIGIN/lmctl/$page" | cmp -s - "$build/$page.html"; then echo "live ok  /lmctl/$page"; else echo "MISMATCH /lmctl/$page" >&2; failed=1; fi
+  if live_is "$SITE_ORIGIN/lmctl/$page" "$build/$page.html"; then echo "live ok  /lmctl/$page"; else echo "MISMATCH /lmctl/$page" >&2; failed=1; fi
 done
 while IFS= read -r rel; do
-  curl -fsS "$SITE_ORIGIN/lmctl/$rel" | cmp -s - "$build/$rel" || { echo "MISMATCH /lmctl/$rel" >&2; failed=1; }
+  live_is "$SITE_ORIGIN/lmctl/$rel" "$build/$rel" || { echo "MISMATCH /lmctl/$rel" >&2; failed=1; }
 done < "$new_assets"
 if [[ $failed -ne 0 ]]; then
   echo "Live pages differ from the upload. To go back: bash $restore" >&2

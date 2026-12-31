@@ -241,8 +241,11 @@ unpublished docs changes stay out. `/lmctl/sourceRevision.json` is not that revi
 it still names a commit of 2026-09-30, while the docs were last published on
 2026-12-04. The script therefore first checks that every other page of its build reads
 like the live page and stops if not. `--publish` saves each replaced object and a
-`restore.sh` under `~/lmctl-site-backups/` (`BACKUP_DIR` overrides), uploads, invalidates
-only the paths it wrote, and compares the live bytes. It never deletes.
+`restore.sh` under `~/lmctl-site-backups/` (`BACKUP_DIR` overrides), uploads, and compares
+the live bytes. It never deletes and never invalidates CloudFront, so a role that may only
+write the bucket is enough: the pages it replaces are served with `no-cache, max-age=0,
+must-revalidate`, which the script checks on the live objects first. It refuses to publish
+a page that is cached for longer.
 
 Before deploying, use the candidate or current CLI to run the bundled sample
 regressions with mock providers (no AI calls):
