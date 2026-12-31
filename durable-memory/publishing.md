@@ -92,3 +92,8 @@ infra/lmctl-www-redirect.js contains the viewer-request function for clean paths
 The workflow runs the Markdown index, link and no-emoji checks before publication. Author .md chapters and regenerate durable-memory/index.md with npm run build:memory-index. npm run build:memory-web builds a separate templated preview under build/memory-web; neither the Markdown sources nor that preview are a static deployment area. See [memory-format.md](<memory-format.md>).
 
 The homepage inventory also owns levels/ pages and their exact levels and levels/ index aliases. Read-only verify-live.sh needs no credentials; --repair-cdn can invalidate mismatched live paths and therefore requires the deploy role.
+
+## CLI reference check
+
+docs/manuals/cli-reference.md is compared with the installed lmctl by scripts/check-cli-reference.mjs (npm run check:cli-reference; LMCTL_BIN selects the binary). Run it at every lmctl release. It reads only help texts and lists commands missing on either side, options a command's help does not have, and removed commands that exist again. A removed command may be named on the page only under the heading "Removed commands". The page was rewritten against 0.2.552 on 2026-12-31. The same script, given the other docs pages as arguments, shows that many of them still name removed commands (chat, mail, health, api, diagnose, refresh, clone); those pages are not corrected yet.
+

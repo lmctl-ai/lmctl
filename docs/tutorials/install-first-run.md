@@ -11,7 +11,7 @@ ready, and look around. In these docs, **lmctl** is the product/platform name an
 
 ## Prerequisites
 
-- **Linux or WSL2.** (macOS is untested; native Windows is unsupported.)
+- **Linux, WSL2 or native Windows.** (macOS is untested.)
 - **Node.js 24.15 or newer.** lmctl uses Node's built-in SQLite, which is
   stable from Node 24.15.0.
 - **At least one provider CLI, installed and authenticated** (next section).
@@ -48,6 +48,10 @@ From 0.2.548 on, lmctl updates itself from its
 lmctl daemon runs, it also does this by itself every six hours. With 0.2.546 or
 older, run the install line above once; after that `lmctl upgrade lmctl` keeps
 it current.
+
+On native Windows, lmctl updates itself from 0.2.553 on. With an older version,
+install the latest release file again, as described under
+[Install lmctl](#install-lmctl).
 
 ## Install & authenticate a provider
 

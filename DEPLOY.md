@@ -272,3 +272,21 @@ skill URLs with `text/plain; charset=utf-8`. They contain only a move notice,
 not skill content, and the operator will remove them after one release cycle.
 The three index keys (`skills`, `skills/`, `skills/index.html`) remain unchanged.
 No CloudFront change is needed. Builds/checks never deploy.
+
+## CLI reference against the installed lmctl
+
+At every lmctl release, compare `docs/manuals/cli-reference.md` with that release:
+
+```sh
+LMCTL_BIN=/absolute/path/to/lmctl npm run check:cli-reference
+LMCTL_BIN=/absolute/path/to/lmctl node scripts/check-cli-reference.mjs --flags
+```
+
+Without `LMCTL_BIN` it uses the `lmctl` on `PATH`. It reads only `lmctl help` and each
+`lmctl X --help`, starts nothing, and lists: commands of `lmctl help` the page does not
+name, commands the page names that lmctl does not have, options the page gives a command
+that its help does not have, and commands under the page's "Removed commands" heading
+that exist again. Exit 0 means none of these. `--flags` adds, for reading, the options
+of each help that the page does not name. Other pages can be given as arguments; the
+check is not part of a workflow, because CI has no pinned lmctl release.
+

@@ -22,6 +22,7 @@
     "build:skills": "bash scripts/tools/run.sh skills",
     "check:skills": "bash scripts/tools/run.sh skills --check",
     "check:skills:selftest": "bash scripts/tools/skills-selftest.sh",
+    "check:cli-reference": "node scripts/check-cli-reference.mjs",
     "check:memory": "bash scripts/memory/run.sh check durable-memory",
     "check:memory:selftest": "bash scripts/memory/selftest.sh",
     "build:memory-web": "bash scripts/memory/run.sh web durable-memory build/memory-web",
