@@ -324,7 +324,9 @@ after someone other than the author has read the change. What the area does:
   checkout takes it back and lists it as withdrawn), when the same number has other
   content, when the checkout's number is published as withdrawn, when the checkout lacks
   a published withdrawn number, or when the published file cannot be read. It may be
-  absent only while nothing of that form is published. So an old checkout cannot move
+  absent only while nothing of that form is published, or after a first publication that
+  stopped before `latest.json`: then every object there must be a numbered file of this
+  checkout with the same bytes, and the run can be repeated. So an old checkout cannot move
   the rules back: update it first.
 - The numbered files are uploaded first, `latest.json` after them, the manifest last.
 - It lists and writes keys under `install/` only, and invalidates only `/install/` paths.

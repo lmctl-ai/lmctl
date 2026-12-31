@@ -183,9 +183,15 @@ def install_guard(expected, present, bucket):
         folder = key[:-len('latest.json')]
         ours = json.loads(expected[key]['data'])
         if key not in present:
-            orphans = sorted(k for k in present if k.startswith(folder))
-            if orphans:
-                raise ValueError(f'stop: {key} is not published but {", ".join(orphans)} is; the published state cannot be read')
+            # Only a first publication that stopped before latest.json may be repeated:
+            # every object there is a numbered file of this checkout, with the same bytes.
+            for there in sorted(k for k in present if k.startswith(folder)):
+                mine = expected.get(there) if INSTALL_NUMBERED.fullmatch(there) else None
+                same = mine is not None and (aws('s3api', 'head-object', '--bucket', bucket, '--key', there).get('ETag', '').strip('"')
+                                             == hashlib.md5(mine['data'], usedforsecurity=False).hexdigest())
+                if not same:
+                    why = 'with other bytes than this checkout has' if mine is not None else 'which this checkout does not have'
+                    raise ValueError(f'stop: {key} is not published but {there} is, {why}; the published state cannot be read')
             continue
         try:
             with tempfile.TemporaryDirectory() as tmp:
