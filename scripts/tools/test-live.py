@@ -43,7 +43,8 @@ class LiveTests(unittest.TestCase):
     def test_onboarding_catalog_paths_select_their_managed_deploys(self):
         self.assertEqual(site.changed_areas(["helloexample/hello.lms"]), {"helloexample"})
         self.assertEqual(site.changed_areas(["autorun/index.txt"]), {"autorun"})
-        self.assertEqual(site.changed_areas(["scripts/deploy-helloexample.sh"]), set(site.MANIFESTS))
+        # Every area but install, which is published only when named (test-install-area.py).
+        self.assertEqual(site.changed_areas(["scripts/deploy-helloexample.sh"]), {"tools", "skills", "homepage", "lmscript", "helloexample", "autorun"})
 
     def test_onboarding_catalog_inventory_types(self):
         hello = site.inventory("helloexample")

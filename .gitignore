@@ -20,3 +20,7 @@ demo/teavm/target/
 
 # scripts/deploy-team-pages.sh build tree
 .team-pages-work/
+
+# Python bytecode (holds local paths)
+__pycache__/
+*.pyc
