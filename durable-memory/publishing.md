@@ -38,6 +38,7 @@ The production defaults are S3 bucket lmctl-website-prod and CloudFront distribu
 | /helloexample/ | helloexample/; scripts/deploy-helloexample.sh | Manifest-managed HTML, text catalog, LMScript examples and retained legacy teamfiles |
 | /autorun/ | autorun/; scripts/deploy-autorun.sh | Manifest-managed curated catalog page and text index |
 | /templates/ and /lmscript/commands/ | Repository sources; scripts/deploy.sh | Included in the separate full deployment |
+| A fixed list of manual, template and command pages | scripts/deploy-team-pages.sh | Narrow publish without deletion; dry run needs no AWS access; see DEPLOY.md |
 
 The static-area publisher sets MIME and cache headers, writes a deterministic ownership manifest, preserves untracked S3 objects and invalidates only changed or deleted paths. HTML and .lms source use revalidation without caching; CSS and images use a one-day cache. The Docusaurus deployment gives hashed assets long-lived immutable caching and revalidates HTML and the sitemap.
 

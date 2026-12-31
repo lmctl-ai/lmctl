@@ -218,6 +218,32 @@ and `@role(NAME.model)`; lmctl 0.2.374 or newer fills these in, and each sample
 starts with a guard that tells older clients to update. Format commands with `cmd_render`.
 Keep remote samples self-contained; relative imports are for local scripts.
 
+### Publishing a few pages without the full deployment
+
+`scripts/deploy-team-pages.sh` publishes a fixed list of objects and nothing else: the
+manual pages `cli-reference`, `teamfile-format` and `install-first-run`, the five
+templates with their index page, and the command library index with `plan.txt`. Use it
+as the pattern when a few pages must go live and the full `scripts/deploy.sh` (whole of
+main, `--delete` under `/lmctl/`) would publish too much.
+
+```sh
+bash scripts/deploy-team-pages.sh --dry-run   # no AWS access needed; changes nothing
+bash scripts/deploy-team-pages.sh --publish   # aws CLI with the deploy profile
+```
+
+The dry run prints every object it would write with a text diff against the live
+page, the scripts and stylesheets a page loads when they differ, the asset files it
+would add, and every commit the listed manual sources carry since the docs base
+revision. Read it before publishing: a listed page goes live whole, including changes
+other than the one you came for. The manual pages are built from the docs base revision
+(`DOCS_BASE_REV` in the script) with only the listed sources replaced, so other
+unpublished docs changes stay out. `/lmctl/sourceRevision.json` is not that revision:
+it still names a commit of 2026-09-30, while the docs were last published on
+2026-12-04. The script therefore first checks that every other page of its build reads
+like the live page and stops if not. `--publish` saves each replaced object and a
+`restore.sh` under `~/lmctl-site-backups/` (`BACKUP_DIR` overrides), uploads, invalidates
+only the paths it wrote, and compares the live bytes. It never deletes.
+
 Before deploying, use the candidate or current CLI to run the bundled sample
 regressions with mock providers (no AI calls):
 

@@ -22,14 +22,20 @@ its own CLI and config directory; lmctl just drives them.
 ## Install lmctl
 
 ```bash
-npm install -g https://github.com/lmctl-ai/lmctl/releases/download/v0.2.551/lmctl-0.2.551.tgz
+npm install -g "https://github.com/lmctl-ai/lmctl/releases/latest/download/$(curl -fsSL https://github.com/lmctl-ai/lmctl/releases/latest/download/latest.json | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).file')"
 lmctl --version
 ```
 
-After `npm install -g`, the `lmctl` command is on your `PATH`. This installs
-lmctl 0.2.551; `lmctl team` needs 0.2.549 or newer. The npm registry still
-has an older version, so `npm install -g @lmctl-ai/lmctl` does not give you
-`lmctl team` yet.
+This installs the latest release: the line reads the name of the current
+release file from `latest.json` and gives its address to npm. After it, the
+`lmctl` command is on your `PATH`.
+
+In Windows PowerShell, or without `curl`, open the
+[latest release](https://github.com/lmctl-ai/lmctl/releases/latest), copy the
+address of its `lmctl-VERSION.tgz` file and run `npm install -g ADDRESS`.
+
+Do not use `npm install -g @lmctl-ai/lmctl` for now: the npm registry still has
+0.2.546, which has no `lmctl team` (that needs 0.2.549 or newer).
 
 ### Update lmctl
 
