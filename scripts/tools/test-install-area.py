@@ -304,7 +304,50 @@ class InstallAreaTests(unittest.TestCase):
         bucket = self.published((1, b'one', None))
         del bucket.objects['install/v0/latest.json']
         rules(self.root, 2, b'two')
-        self.refused(bucket, 'install/v0/latest.json is not published but install/v0/rules-1.dslb is')
+        self.refused(bucket, 'install/v0/latest.json is not published but install/v0/rules-1.dslb is, which this checkout does not have')
+
+    def test_interrupted_first_publication_can_be_repeated(self):
+        rules(self.root, 1, b'one')
+        bucket = Bucket()
+        writes = bucket.aws
+        def interrupted(*args):
+            if args[1] == 'put-object' and 'install/v0/latest.json' in args:
+                raise RuntimeError('connection lost')
+            return writes(*args)
+        bucket.aws = interrupted
+        with self.assertRaisesRegex(RuntimeError, 'connection lost'):
+            self.deploy(bucket)
+        self.assertEqual(sorted(bucket.objects), ['install/v0/rules-1.dslb'])
+        bucket.aws = writes
+        bucket.calls.clear()
+        self.deploy(bucket)
+        self.assertEqual(bucket.written(), ['install/v0/latest.json', 'install/deploy-manifest.json'])
+        self.assertEqual(json.loads(bucket.objects['install/v0/latest.json'][0])['number'], 1)
+        self.assertEqual(bucket.objects['install/v0/rules-1.dslb'][0], b'one')
+
+    def test_foreign_numbered_file_without_latest_stops(self):
+        numbered = ('application/octet-stream', site.IMMUTABLE)
+        rules(self.root, 1, b'one')
+        # a number this checkout does not have, beside one it has
+        bucket = Bucket({'install/v0/rules-1.dslb': (b'one', *numbered), 'install/v0/rules-7.dslb': (b'seven', *numbered)})
+        self.refused(bucket, 'latest.json is not published but install/v0/rules-7.dslb is, which this checkout does not have')
+        # the same name with other bytes
+        bucket = Bucket({'install/v0/rules-1.dslb': (b'theirs', *numbered)})
+        self.refused(bucket, 'latest.json is not published but install/v0/rules-1.dslb is, with other bytes')
+        # an object that is no numbered file
+        bucket = Bucket({'install/v0/rules-1.dslb': (b'one', *numbered), 'install/v0/notes.txt': (b'x', 'text/plain', site.NO_CACHE)})
+        self.refused(bucket, 'latest.json is not published but install/v0/notes.txt is')
+        # the rules cannot be compared
+        bucket = Bucket({'install/v0/rules-1.dslb': (b'one', *numbered)})
+        reads = bucket.aws
+        def denied(*args):
+            if args[1] == 'head-object':
+                raise RuntimeError('An error occurred (403) when calling the HeadObject operation: Forbidden')
+            return reads(*args)
+        bucket.aws = denied
+        with self.assertRaisesRegex(RuntimeError, 'Forbidden'):
+            self.deploy(bucket)
+        self.assertEqual(sorted(bucket.objects), ['install/v0/rules-1.dslb'])
 
     def test_a_denied_listing_stops(self):
         rules(self.root, 1, b'one')
