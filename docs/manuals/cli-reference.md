@@ -8,42 +8,42 @@ sidebar_position: 2
 `lmctl` is a local command-line tool. It runs on your machine and works
 directly against your local lmctl state DB, normally under `~/.lmctl/`.
 Provider CLIs still use their own configured services when they run model
-turns, and the optional cloud console is an explicit opt-in.
+turns. The commands for lmctl.ai (`login`, `site`, `remote`, `upload` and
+others) are used only when you sign this machine in.
 
-Its commands come in two shapes, both part of the same CLI:
-
-- **top-level commands** — `lmctl status` for team/SELF state, `lmctl chat`,
-  `lmctl mail`, `lmctl serve`, `lmctl team`, `lmctl seed`, `lmctl refresh`,
-  `lmctl diagnose`, and so on.
-- **the `lmctl api <noun>` group** — call the local HTTP API or direct DAL
-  endpoints. `api` is just the name of a command group; it is not a separate
-  binary or a remote client.
-
-## Setup and status
+This page lists every command of `lmctl help`, checked against lmctl 0.2.552.
+The help of the installed version is the authority:
 
 ```bash
-lmctl status
-lmctl diagnose
-setsid lmctl serve start > lmctl.log 2>&1 < /dev/null & disown
+lmctl help
+lmctl help prompt
+lmctl prompt --help
 ```
 
-`lmctl status [--json] [--since <duration|ISO8601>]` shows the member/team view
-when `LMCTL_SELF_SESSIONID` resolves, and a team/activity summary from an
-operator shell otherwise.
-`--project` and `--web` are not `status` options; use `--since 7d` or an ISO
-timestamp to widen the activity window.
+`lmctl audit` and `lmctl state` have no help page of their own; their usage is
+given below.
 
-`lmctl serve start` starts the local HTTP API, web UI, terminal manager, agent
-services, and opt-in queue daemon loops for local service integrations. It runs
-in the foreground and blocks until stopped; background or supervise it yourself. See
-[Daemon and session inspection](./daemon-session.md).
+## General form
 
-## Create a team
+```text
+lmctl [--db PATH] [--debug] [--non-interactive] <command|target> [args]
+```
+
+Missing information is asked for in the terminal. `--non-interactive` turns the
+questions off, and `--json` implies it. Put global flags before the command.
+
+- `--db PATH` uses a specific database file.
+- `--debug` writes verbose diagnostics to `~/.lmctl/debug-*.log`, not to the
+  terminal. For `lmctl script` and `lmctl autorun` put it before the script
+  name; later arguments belong to the script.
+
+## Create a team and talk to an agent
 
 `lmctl team` needs lmctl 0.2.549 or newer; see
 [Install lmctl](../tutorials/install-first-run.md#install-lmctl) for how to get it.
 
 ```bash
+lmctl models
 lmctl team ./backend --agent Lead:codex --yes
 lmctl team add ./backend --agent Reviewer:claude
 lmctl prompt ./backend/backend.lmctl Lead "hello"
@@ -53,271 +53,314 @@ lmctl prompt ./backend/backend.lmctl Lead "hello"
 folder, with one `_AGENT_` line per `--agent NAME:PROVIDER[:MODEL]`. Without a
 model the provider chooses one; `--yes` also accepts a model that is not in the
 provider's list. `lmctl team add` adds an agent to an existing team. Without
-`--agent`, both ask their questions in the terminal. `--dry-run` shows the
-change and writes nothing.
+`--agent`, both ask their questions in the terminal (`--typed`: with typed
+answers instead of lists). `--dry-run` shows the change and writes nothing;
+`--json` prints the result as JSON and needs `--agent`.
 
 Saving starts no agent: the first `lmctl prompt` to an agent starts it. A
 provider that is installed but not signed in is refused with exit code 1 and
 nothing is written; sign in to that provider and run the same command again.
+Exit codes of `lmctl team`: 0 done, 1 not possible now, 2 wrong command, 130
+stopped.
 
-## Teamfiles, clone, lint, seed
+`lmctl teams [--json]` lists the teams registered in lmctl, with name and
+teamfile path.
 
-`.lmctl` teamfiles are editable team documents. Use `clone` to copy a teamfile
-without carrying over session ids:
-
-```bash
-lmctl clone ./backend/backend.lmctl ./backend-v2/backend-v2.lmctl
-lmctl lint ./backend-v2/backend-v2.lmctl
-lmctl seed ./backend-v2/backend-v2.lmctl
-```
-
-Cross-team calls work automatically at runtime — there is no command to wire
-them up. See [Cross-team calls](./teams-connect.md).
-
-`lmctl lint <teamfile.lmctl>` validates teamfile syntax, session placeholders,
-and configured models. `lmctl seed <teamfile.lmctl>` fills missing or
-placeholder session ids by calling the configured native providers.
-
-Create a team for a directory:
+## Onboarding samples
 
 ```bash
-lmctl team ./backend --agent Lead:codex --yes
+lmctl autorun
+lmctl autorun lmdraw_solo
+lmctl autorun --save-only ./my-script.lms
+lmctl hello
+lmctl hello claude
 ```
 
-This writes `./backend/backend.lmctl`. See [Create a team](#create-a-team).
+`lmctl autorun [--save-only] [example|url|file.lms] [script arguments...]`
+lists the curated hosted scripts, or runs one. It checks the providers a script
+declares and can adapt the script to the providers installed here;
+`--save-only` saves that mapping to a numbered `.lms` file without running it.
+A bare name always selects a hosted sample; use `./path` for a local script.
+Only run scripts you trust.
 
-## Direct member chat
+`lmctl hello [name]` lists or runs a hosted hello example for one provider.
 
-Use `lmctl chat` when an operator or Lead needs to drive a specific member
-directly. The common teamfile forms are:
+`lmctl quickrun` is deprecated: it still runs a template from the old sample
+catalog. Use `lmctl autorun`.
+
+## Prompts
 
 ```bash
-lmctl chat ./team.lmctl:Coder "Implement the smallest safe fix."
-lmctl chat ./team.lmctl Coder "Implement the smallest safe fix."
-lmctl chat ./team.lmctl Reviewer "Review Coder's latest change."
+lmctl prompt ./team.lmctl Coder "Implement the smallest safe fix."
+lmctl prompt ./team.lmctl Coder --prompt-file task.md
+lmctl prompt ./team.lmctl Coder "Run the long verification pass." --no-wait
+lmctl prompt --jobs
+lmctl prompt --job 12
 ```
 
-`chat` is synchronous by default: it sends one prompt and blocks until that
-provider turn finishes or errors. Verified against `lmctl 0.1.248`: with the
-default queue setting, a busy receiver returns a busy error, exits non-zero,
-and creates no queued mail row. Exit code alone is still not a task-completion
-contract; use `--json`, `status`, `health`, and mail evidence when automation
-needs to know the exact state. For raw provider sessions, use one of:
+`lmctl prompt <teamfile> <alias> "<prompt>"` sends one prompt to a team member
+and prints the answer. The first prompt starts only that member and saves its
+session id in the teamfile.
+
+Every prompt is a job, run by lmctl's daemon, which is started if it is not
+running. A person at a terminal, or a script, waits and gets the reply on
+stdout; Ctrl+C stops the waiting, not the job. An agent that calls
+`lmctl prompt` gets the job id at once. A member that is busy queues the prompt
+in its own session, so any number may be sent. A sent prompt cannot be
+cancelled: correct it with the next prompt.
+
+- `--prompt-file <file-path>` reads the prompt from a file. Use it for prompts
+  that contain backticks, `$(...)`, `$VAR` or quotes, which your shell would
+  change in a positional prompt. On Windows, use it for text with line breaks,
+  `&`, `%`, `|` or quotes.
+- `--no-wait` returns at once with the job id. `--wait` waits for the reply
+  even when the caller is an agent.
+- `--job <id>` shows one job: queued, running, needs_attention, answered (with
+  the reply), failed or timed_out. `--jobs` lists the open jobs and the last 20
+  ended ones.
+- `--timeout DUR` is an optional deadline for the answer (none by default).
+  `--stall DUR` is the quiet time after which a job is shown as stalled
+  (default 15m). `DUR` is minutes (`90`), or `30s`, `45m`, `2h`.
+- `--json` emits JSON results. `--verbose` shows provider progress on stderr.
+- `lmctl prompt --provider <name> --model <model> "<prompt>"` sends a prompt
+  without a teamfile.
+
+`lmctl batch <teamfile> <alias> <batchfile>` sends the paragraphs of a file,
+separated by blank lines, as prompts to one member, one finished turn at a
+time. Replies go to stdout, progress to stderr. It stops at the first busy,
+stalled or failed turn. `--single` sends the whole file as one prompt.
+
+## Read answers and sessions
 
 ```bash
-lmctl chat <sessionid> "Prompt text" --provider codex
-lmctl chat --provider codex --session <sessionid> "Prompt text"
-```
-
-For safe input, especially prompts that contain command examples, backticks,
-shell variables, or quotes, use `--prompt-file`:
-
-```bash
-lmctl chat ./team.lmctl Coder --prompt-file task.md
-lmctl chat ./team.lmctl Coder --prompt-file -
-```
-
-With a positional prompt, your shell expands backticks, `$(...)`, `$VAR`, and
-quotes before lmctl sees the text. `--prompt-file` bypasses that shell
-construction step. Write the prompt file with an editor or file-writing tool,
-not with `echo` or a heredoc, because those still go through your shell.
-
-By default, `chat` remains synchronous:
-
-```bash
-lmctl chat ./team.lmctl Coder "Run the long verification pass."
-```
-
-The mailbox queue is opt-in. If `mailbox_queue_enabled=true` or
-`LMCTL_MAILBOX_QUEUE_ENABLED=true` is set, and lmctl can resolve a sender
-identity, the same `chat` command can queue work for a busy target. If the
-target is idle, `chat` drives a normal blocking turn. If the target is busy,
-lmctl queues the message in that sender-to-receiver lane:
-
-```bash
-lmctl chat ./team.lmctl Coder "status note"
-```
-
-Exit 0 with `enqueued mailbox message N` means the prompt is queued, not
-delivered yet. The lane is keyed by `(sender, receiver)`. Base queued delivery
-is the next `lmctl chat` from that same sender to that same receiver once the
-receiver is free. A chat from another sender to the same receiver does not
-flush the lane. With `lmctl serve start` running in normal daemon mode, mailbox
-relay can drain queued lanes proactively after the receiver goes idle. When the
-queue is off, there is nothing for the relay to drain. A receiver held by
-`lmctl terminal` is legitimately busy.
-
-Use `lmctl chat ... --json` for automation. Verified against `lmctl 0.1.223`:
-JSON results that create a real message include `message_id`, which can be used
-directly with `lmctl mail read` or `lmctl mail history` for inspection, and with
-`lmctl mail ack` when you intentionally acknowledge handling.
-
-If the receiver is free and the synchronous turn is accepted, `chat --json`
-emits newline-delimited JSON: first an early durable-creation line, then the
-final result line with the same `message_id`:
-
-```text
-{"status":"accepted","message_id":"msg_tcl_10919"}
-{"status":"ok","replyText":"OK","teamChatLogId":10919,"message_id":"msg_tcl_10919"}
-```
-
-The final line may instead be the existing stalled shape for a stalled turn.
-Busy and enqueued outcomes still emit one JSON line. With default synchronous
-behavior, a busy result has `status: "busy"` and no queued row. With the opt-in
-queue enabled, the queued contract remains `status: "enqueued"` with
-`path: "enqueued"`; queued JSON keeps the existing `id` field and also includes
-`message_id`. See
-[Verifying delegated work](./verifying-delegated-work.md).
-
-## Current API surfaces
-
-`lmctl api` calls the local HTTP API or selected direct DAL endpoints. Keep the
-current public docs focused on operational surfaces rather than retired
-workflow/project-engine endpoints:
-
-```bash
-lmctl api status
-lmctl api teams
-lmctl api daemon state
-lmctl api daemon cycle
-lmctl api external-objects
-lmctl api external-signals
-```
-
-Many API commands support `--json`. Prefer JSON when another program or agent
-will parse the output. Use `lmctl help api` to confirm the installed command
-shape, and treat subcommands as API-specific or advanced unless current
-operator guidance names them.
-
-## Foreground/background ownership
-
-`lmctl chat` blocks and returns a member reply when it can drive the receiver
-now. By default, a busy receiver returns a busy error. With the opt-in mailbox
-queue enabled and sender identity resolved, the same command queues if the
-receiver is busy. Without sender identity, there is no lane to queue into.
-lmctl does not expose a separate LLM-called harvest command.
-
-## Queued delivery
-
-The member-to-member lifecycle is:
-
-```text
-queued -> in-flight -> delivered with receipt
-```
-
-This lifecycle is real only when the mailbox queue is explicitly enabled. With
-sender identity and queueing enabled, `chat` queues when the target is busy and
-delivers directly when the target is idle. If `chat` exits 0 with
-`enqueued mailbox message N`, that means queued, not delivered yet. When a
-delivery turn runs, the queued lane is sent as one provider turn and the target
-response is recorded as the receipt. Delivery is at-least-once in queue-enabled
-mode: if a process dies after sending but before marking rows delivered, lmctl
-may deliver the same queued message again. A duplicate is preferable to losing
-work.
-
-What delivers queued mail: base delivery is the next `lmctl chat` from that
-same sender to that same receiver once the receiver is free. Mail queued by a
-different sender is not affected; each `(sender, receiver)` pair has its own
-lane. With `lmctl serve start` running in normal daemon mode, mailbox relay can
-drain queued lanes proactively after the receiver goes idle. If the receiver is
-still in a provider turn, or a human is holding that member with
-`lmctl terminal`, the mail waits. There is no separate LLM-called harvest
-command.
-
-## Legacy compatibility APIs
-
-Some older workflow/project-engine API subcommands may still dispatch for
-compatibility. They are not the normal current agent-facing way to drive lmctl:
-
-```bash
-lmctl api attentions ...
-lmctl api issues ...
-lmctl api jobs ...
-lmctl api runs ...
-lmctl api workflows ...
-lmctl api projects ...
-lmctl api upload ...
-```
-
-Treat these as legacy compatibility or advanced API work unless your current
-operator workflow explicitly calls for them.
-
-## Mail evidence and actions
-
-`lmctl mail` works with event-log messages, historical delivery evidence, and
-causal lineage. Use `--json` for automation; mail JSON is the stable, versioned
-external contract. Most subcommands below are read-only; `ack` is an active
-acknowledgement that appends an event.
-
-```bash
-lmctl mail sent --to "/abs/path/team.lmctl:Coder" --status queued --json
-lmctl mail history <message_id> --json
-lmctl mail read <message_id> --json
-lmctl mail seen <message_id> --json
-lmctl mail ack <message_id> --json
-lmctl mail tree --since 3d --json
-```
-
-Use `mail sent --status queued` when the opt-in mailbox queue is enabled and
-you need to inspect queued work. With default synchronous behavior, a busy send
-returns an immediate busy result instead of creating a queued row. See
-[Mail inspection](./mail.md).
-
-## Sessions
-
-```bash
-lmctl ls
-lmctl ls --runs --limit 10
-lmctl terminal <teamfile>:<alias>
-lmctl tail <session-id> --provider codex
+lmctl read ./team.lmctl Coder
+lmctl read ./team.lmctl Coder --status
+lmctl read --job 12 --from 4000
 lmctl tail ./team.lmctl Coder
 lmctl tail --session <session-id> --provider codex
-lmctl health <teamfile>
-lmctl health ./team.lmctl Coder
-lmctl health <session-id> --provider codex
+lmctl export ./team.lmctl Coder --prompt-only
+lmctl ls
+lmctl ls --runs --limit 10
+lmctl terminal ./team.lmctl:Coder
 ```
 
-`terminal --size` reports message count, transcript bytes, and a local token
-estimate. It does not compact or change the session.
+| Command | What it gives |
+|---|---|
+| `lmctl read` | The final answer of a prompt job or of a member's last turn, without tool calls and interim messages, at most 4000 characters unless `--max` says otherwise. `--status` prints one status line, `--last K` the last K answers, `--grep WORD` the matching lines, `--from N` the next part. |
+| `lmctl tail` | The message stream of a session: `--watch` follows it, `--tools` adds tool rows, `--json` and cursors are for programs. A bare teamfile tails its Lead. |
+| `lmctl export` | All user and assistant messages of a member's session; `--prompt-only` only the user prompts, `--json` the complete session data. |
+| `lmctl ls` | The provider sessions in scope, or with `--runs` the recent managed runs. |
+| `lmctl session` | One provider session as JSON for programs: `lmctl session --query-file <path>`, with a query such as `{"teamfile":"/path/team.lmctl","alias":"Lead"}`. |
+| `lmctl terminal` | Opens a member's own provider TUI: `lmctl terminal <teamfile>:<alias>`. Ctrl+] detaches and the member keeps running. `--size` reports message count, transcript bytes and a local token estimate, and changes nothing. |
 
-For low-level provider-session inspection, use `lmctl session --query-file`.
-This is not compact team status. Write a query file such as:
+`lmctl terminal screenshot|screen|keys|type|paste|choice <teamfile> <alias>`
+reads a member's screen and types into it, for a member that is stuck
+(`lmctl prompt --job` says `needs_attention`).
 
-```json
-{"teamfile":"/path/team.lmctl","alias":"Lead"}
-```
-
-Then run:
+## Status and activity
 
 ```bash
-lmctl session --query-file session-query.json
+lmctl status
+lmctl status ./team.lmctl --details
+lmctl status ./team.lmctl Coder
+lmctl running
+lmctl running --tree
+lmctl in-flight
+lmctl history
+lmctl audit --since 2h
 ```
 
-See [Daemon and session inspection](./daemon-session.md).
+`lmctl status [--json] [--since <duration|ISO8601>]` shows the member and team
+view when it is run by a team member, and a summary of all teams and their
+activity from an operator shell. With a teamfile it shows the roster of that
+team; `--details` also asks each member's provider session. With a teamfile and
+an alias it shows one member in depth.
 
-## Device
+`lmctl running` shows the turns that run now, holders that are dead, and
+targets that were idle lately, for the whole database. `--team`, `--member`,
+`--state`, `--since` and `--limit` narrow it, `--tree` shows who prompted
+whom, `--watch` repeats it. `lmctl in-flight` is the same as
+`lmctl running --state running --json`.
+
+`lmctl history [TEAM] [N] [--json]` prints the last N prompts between members
+(default 20, at most 500), oldest first.
+
+`lmctl audit [--since 30m|2h|7d|ISO] [--id REQUEST_ID] [--grep TEXT] [--limit 1-2000] [--json]`
+shows this site's request audit: the requests that came from lmctl.ai, what
+they started, and the sign-ins seen.
+
+`lmctl state list`, `lmctl state get` and `lmctl state active` read saved team
+state.
+
+## Teamfiles
 
 ```bash
-lmctl device init
-lmctl device id
-lmctl device prompt --root ./team.lmctl --text "Summarize current status"
+lmctl lint ./backend/backend.lmctl
+lmctl lint ./AGENTS.md
+lmctl seed ./backend/backend.lmctl
 ```
 
-## Debug logs
+`lmctl lint <teamfile.lmctl | file.md>` validates a teamfile: its syntax, its
+session ids and its models. The outcome is ok, warning or error; a warning
+never fails the exit code. A `.md` file is checked as Markdown instead, for
+links to missing files and anchors without a heading.
 
-Debug output goes to `~/.lmctl/debug-*.log`, not the terminal. Set
-`LMCTL_DEBUG=1` before a command, then inspect the newest debug file if you need
-provider or transport diagnostics.
+`lmctl seed <teamfile.lmctl>` is optional. It starts every member that has no
+session id yet and saves the ids, so that the first prompt is faster. Without
+it, `lmctl prompt` and `lmctl terminal` start the one member they need.
 
-## Connecting to a remote daemon (advanced)
+Cross-team calls work at runtime; there is no command to wire them up. See
+[Cross-team calls](./teams-connect.md) and
+[Teamfile format](./teamfile-format.md).
 
-By default `lmctl` uses your local daemon and needs no auth. To point the CLI
-at a different or remote daemon — for example a shared host — set:
+## Models and limits
 
 ```bash
-export LMCTL_API_URL=http://127.0.0.1:8787
-export LMCTL_API_TOKEN=<token>
+lmctl models
+lmctl models codex --json
+lmctl ratelimit
+lmctl ratelimit claude --json
 ```
 
-`lmctl` then sends the token as a bearer token to that daemon. Most setups
-never need this.
+`lmctl models [provider ...] [--old] [--json]` lists model ids and API prices
+in USD per million tokens. Use the ids for `model=` in a teamfile or in
+`lmctl team --agent`. For OpenCode, run `opencode models`.
+
+`lmctl ratelimit [provider ...] [--json] [--debug] [--timeout <seconds>]` asks
+the providers for your subscription limits now. Nothing is stored.
+
+## Scripts
+
+```bash
+lmctl script --check ./job.lms
+lmctl script ./job.lms "argument"
+lmctl ./job.lms "argument"
+```
+
+`lmctl script [--check|--dry-run|--lint] <file> [args...]` runs an LMScript
+file with lmctl's functions available; `lmctl script --help` lists them. A
+script runs with your full local authority, without a sandbox: run only scripts
+you trust. `lmctl FILE.lms` runs a script as written; use `lmctl autorun` when
+it must be adapted to the providers of this machine.
+
+## Install and upgrade
+
+```bash
+lmctl install list
+lmctl install status
+lmctl install claude codex
+lmctl upgrade lmctl
+lmctl upgrade --check
+lmctl upgrade all
+```
+
+`lmctl install` installs provider CLIs and lmctl's tools (claude, codex, agy,
+opencode, tuiauto and others) from their official channels; `list` shows what
+can be installed and `status` what lmctl installed.
+
+`lmctl upgrade` upgrades lmctl itself when no component is named, `all` every
+installed component that is outdated, or the named ones (`lmctl upgrade
+claude`). `--check` compares the installed version with the latest and installs
+nothing; `--version V` installs an exact version. On native Windows, lmctl
+upgrades itself from 0.2.553 on; see
+[Update lmctl](../tutorials/install-first-run.md#update-lmctl).
+
+Both work on another machine with `--remote SITE`, through lmctl.ai.
+
+## Daemon and scheduled jobs
+
+```bash
+lmctl serve status
+lmctl serve install
+lmctl serve start
+lmctl serve restart
+lmctl daemon status
+lmctl cron list
+lmctl cron show ID
+```
+
+`lmctl serve install|start|stop|restart|status|uninstall` manages the local
+daemon. `install` registers it as a service that starts by itself: a systemd
+user service on Linux, a scheduled task on Windows. Without a service,
+`start` runs the daemon in the background. `lmctl prompt` starts the daemon
+when it is not running.
+
+`lmctl daemon status|upgrade|restart` shows and steers the daemon's
+extensions: `tuiauto`, the terminal server, and `web`, the machine's websites.
+
+`lmctl cron` is lmctl's job scheduler, run by the daemon every minute.
+`lmctl cron list|show|runs|gaps` read the jobs and their runs;
+`lmctl cron create|enable|disable|remove|reset|run` change and run them. A job
+is a command, a script, or a prompt to a session.
+
+`lmctl db backfill-events` rebuilds the event log from the legacy tables. Run
+it against a copy of the database with `--db`, never the live file.
+
+## lmctl.ai
+
+These commands need an account on lmctl.ai. Nothing here runs unless you sign
+the machine in.
+
+```bash
+lmctl login
+lmctl whoami
+lmctl site setup --name HOST
+lmctl site status
+lmctl remote sites
+lmctl upload ./report.html
+lmctl uploads list
+lmctl logout
+```
+
+| Command | What it does |
+|---|---|
+| `lmctl login [--json]` | Signs this machine in: prints a link and a code that you approve on lmctl.ai. Works over ssh. `lmctl logout` removes the saved key file. |
+| `lmctl whoami [--json]` | Shows the configured account. |
+| `lmctl appkey rotate [--json]` | Replaces this machine's key with a new one and revokes the old one. |
+| `lmctl site` | Makes this machine a site of lmctl.ai: `lmctl site install`, `setup`, `enable`, `disable`, `status`, `key`. The daemon runs the site. |
+| `lmctl remote GROUP VERB` | What the website can do, from a terminal: sites, sessions, tail, send, job, files, schedules, search and more, each with `--json`. |
+| `lmctl browser` | Drives your own signed-in Chrome through the LM Bridge extension: `tabs`, `new URL`, and with `--tab ID` the verbs `goto`, `text`, `click` and others. |
+| `lmctl editor` | The commands of the session editor (`info`, `list`, `read`, `save`, `views`, `view`) on a folder, with JSON output, for scripts and tests. |
+| `lmctl upload` | Puts a file, a folder or a zipped website (`--unzip`) into your temporary web space on lmctl.ai and prints its URL. `--link` makes a report anyone with the link can open. |
+| `lmctl uploads` | `lmctl uploads list` and `lmctl uploads rm <name-or-dir>` list and remove what is there. |
+
+`lmctl --web` shows the requests a site answers for lmctl.ai, run here without
+the network.
+
+## Partial input
+
+A target instead of a command is completed by lmctl; an explicit command always
+takes precedence.
+
+```text
+lmctl team.lmctl                 lint or show the sessions, without starting members
+lmctl script.lms [args...]       run a local script as written
+lmctl prompts.lmb                batch prompts
+lmctl <sessionid>                show the session
+lmctl team.lmctl:Lead "do this"  send the prompt
+```
+
+`.lmc` and `.lmctl` are the same. Use explicit commands when you need options.
+
+## Removed commands
+
+Older pages and scripts may still name these. lmctl 0.2.552 does not have them
+any more, except where the table says so.
+
+| Removed | Use instead |
+|---|---|
+| `lmctl plan`, `lmctl init` | `lmctl team` |
+| `lmctl clone` | Copy the teamfile by hand and remove its session ids, or create the new team with `lmctl team`. |
+| `lmctl chat` | `lmctl prompt`. The old name still runs, with a warning, and is being phased out. |
+| `lmctl mail` | `lmctl read`, `lmctl prompt --job` and `lmctl history`. There is no mailbox queue. |
+| `lmctl health`, `lmctl diagnose` | `lmctl status` and `lmctl running` |
+| `lmctl refresh` | No replacement. |
+| `lmctl api` | The commands on this page; `--json` for programs. |
+| `lmctl device` | No direct replacement. For lmctl.ai see `lmctl login` and `lmctl site`. |
+| `lmctl usage`, `lmctl cost`, `lmctl prices` | `lmctl ratelimit` for subscription limits, `lmctl models` for prices. lmctl no longer stores token usage, costs or prices. |
+
+## Keeping this page current
+
+`scripts/check-cli-reference.mjs` in the website repository compares this page
+with the installed lmctl and lists what is missing on either side, and whether a
+command of the list above exists again. It is run at every lmctl release.
