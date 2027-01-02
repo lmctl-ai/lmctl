@@ -17,6 +17,13 @@ spec.loader.exec_module(site)
 
 
 class LiveTests(unittest.TestCase):
+    def setUp(self):
+        # A DRY_RUN=1 of the caller must not turn the simulated deploys into dry runs.
+        env = patch.dict(site.os.environ)
+        env.start()
+        self.addCleanup(env.stop)
+        site.os.environ.pop('DRY_RUN', None)
+
     def test_lmchat_and_lmmail_skill_pages_document_collection_deletes(self):
         skills = site.inventory('skills')
         chat = skills['skills/lmchat-skill.html']['data'].decode()
