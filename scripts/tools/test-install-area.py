@@ -67,6 +67,12 @@ class Bucket:
 
 class InstallAreaTests(unittest.TestCase):
     def setUp(self):
+        # The tests decide themselves when a run is dry: a DRY_RUN=1 of the caller
+        # (DRY_RUN=1 bash scripts/deploy-install.sh) must not reach the simulated bucket.
+        env = patch.dict(site.os.environ)
+        env.start()
+        self.addCleanup(env.stop)
+        site.os.environ.pop('DRY_RUN', None)
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
